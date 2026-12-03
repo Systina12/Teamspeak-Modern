@@ -11,11 +11,13 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -41,6 +43,7 @@ final class TeamSpeakStyle {
     private final Map<View, Integer> boundBackgrounds = new WeakHashMap<>();
     private final Map<TextView, Integer> clientDefaults = new WeakHashMap<>();
     private final Map<SettingsDialog.Entry, Boolean> entries = new WeakHashMap<>();
+    private final Map<View, Boolean> pttPressedStates = new WeakHashMap<>();
     private WeakReference<SettingsDialog> dialog = new WeakReference<>(null);
     private WeakReference<Window> window = new WeakReference<>(null);
     private Appearance appearance;
@@ -108,7 +111,10 @@ final class TeamSpeakStyle {
                 entry.update(this);
             }
         }
-        surfaces.refresh();
+        if (surfaces != null) {
+            surfaces.refresh();
+        }
+        WebTheme.refresh(palette);
         SettingsDialog currentDialog = dialog.get();
         if (currentDialog != null) {
             currentDialog.refresh();
@@ -142,7 +148,7 @@ final class TeamSpeakStyle {
     }
 
     private ThemePalette makePalette() {
-        return ThemePalette.create(context, appearance.theme,
+        return ThemePalette.create(context, appearance,
                 appearance.effectiveMode(context.getResources().getConfiguration()));
     }
 
@@ -166,14 +172,15 @@ final class TeamSpeakStyle {
                 break;
             case Target.BOOKMARK_SECTION:
                 text((TextView) root, palette.accent, 13, true);
-                root.setBackgroundColor(palette.surface);
+                setBackgroundPreservingPadding(root, barBackground(root, palette.surface, false, true));
                 break;
             case Target.CONNECTION:
                 styleConnection(root);
                 break;
             case Target.CHANNEL:
                 root.setBackground(ripple(root, Color.TRANSPARENT, Math.max(8, palette.radius - 5)));
-                text(root.findViewById(Target.CHANNEL_NAME), palette.text, 15, true);
+                text(root.findViewById(Target.CHANNEL_NAME), palette.text,
+                        15 + appearance.density.textDelta, true);
                 tintImage(root, Target.CHANNEL_INDICATOR, palette.secondary);
                 break;
             case Target.CLIENT:
@@ -181,7 +188,7 @@ final class TeamSpeakStyle {
                 break;
             case Target.CHAT_LIST:
                 root.setBackgroundColor(palette.background);
-                padList(root.findViewById(Target.CHATS), 12, 6);
+                padList(root.findViewById(Target.CHATS), 12, appearance.density.scaleDp(6));
                 break;
             case Target.CHAT_LIST_ITEM:
                 styleChatListItem(root);
@@ -201,7 +208,7 @@ final class TeamSpeakStyle {
     private void styleMain(View root) {
         root.setBackgroundColor(palette.background);
         View toolbar = root.findViewById(Target.TOOLBAR);
-        toolbar.setBackgroundColor(palette.surface);
+        setBackgroundPreservingPadding(toolbar, barBackground(toolbar, palette.surface, false, true));
         toolbar.setMinimumHeight(dp(toolbar, 60));
         XposedHelpers.callMethod(toolbar, "setTitleTextColor", palette.text);
         XposedHelpers.callMethod(toolbar, "setSubtitleTextColor", palette.secondary);
@@ -211,9 +218,9 @@ final class TeamSpeakStyle {
     private void styleBookmarks(View root) {
         pttLayout.applyBookmarks(root, pttSettings.barSize);
         root.setBackgroundColor(palette.background);
-        padList(root.findViewById(Target.BOOKMARK_LIST), 12, 8);
+        padList(root.findViewById(Target.BOOKMARK_LIST), 12, appearance.density.scaleDp(8));
         View bottom = root.findViewById(Target.BOTTOM_BAR);
-        bottom.setBackgroundColor(palette.surface);
+        setBackgroundPreservingPadding(bottom, barBackground(bottom, palette.surface, true, false));
         invalidateChildren((ViewGroup) bottom);
         View refresh = root.findViewById(Target.SWIPE_REFRESH);
         XposedHelpers.callMethod(refresh, "setProgressBackgroundColorSchemeColor", palette.card);
@@ -223,30 +230,35 @@ final class TeamSpeakStyle {
     private void styleBookmark(View root, boolean folder) {
         View container = root.findViewById(Target.BOOKMARK_CONTAINER);
         container.setBackground(bookmarkCard(container, folder ? palette.control : palette.card));
-        text(root.findViewById(Target.BOOKMARK_LABEL), palette.text, 16, true);
+        int labelSp = 16 + appearance.density.textDelta;
+        text(root.findViewById(Target.BOOKMARK_LABEL), palette.text, labelSp, true);
         ((ImageView) root.findViewById(folder ? Target.FOLDER_ICON : Target.BOOKMARK_ICON))
                 .setImageTintList(ColorStateList.valueOf(palette.accent));
         ViewGroup.LayoutParams size = root.getLayoutParams();
-        size.height = Math.max(dp(root, 58), dp(root, 40) + sp(root, 16));
+        int baseMin = appearance.density.scaleDp(58);
+        int basePad = appearance.density.scaleDp(40);
+        size.height = Math.max(dp(root, baseMin), dp(root, basePad) + sp(root, labelSp));
         root.setLayoutParams(size);
     }
 
     private void styleConnection(View root) {
         pttLayout.applyConnection(root, pttSettings);
         root.setBackgroundColor(palette.background);
-        padList(root.findViewById(Target.CHANNEL_LIST), 8, 6);
+        padList(root.findViewById(Target.CHANNEL_LIST), 8, appearance.density.scaleDp(6));
         View bottom = root.findViewById(Target.BOTTOM_BAR);
-        bottom.setBackgroundColor(palette.surface);
+        setBackgroundPreservingPadding(bottom, barBackground(bottom, palette.surface, true, false));
         invalidateChildren((ViewGroup) bottom);
     }
 
     private void styleChatListItem(View root) {
         int space = dp(root, 3);
-        root.setBackground(new InsetDrawable(ripple(root, palette.card, palette.radius), 0, space, 0, space));
-        root.setMinimumHeight(dp(root, 64));
+        root.setBackground(new InsetDrawable(
+                cardRipple(root, palette.card, palette.radius), 0, space, 0, space));
+        root.setMinimumHeight(dp(root, appearance.density.scaleDp(64)));
         ((LinearLayout) root).setGravity(Gravity.CENTER_VERTICAL);
-        pad(root, 12, 9);
-        text(root.findViewById(Target.CHAT_TITLE), palette.text, 16, true);
+        pad(root, 12, appearance.density.scaleDp(9));
+        text(root.findViewById(Target.CHAT_TITLE), palette.text,
+                16 + appearance.density.textDelta, true);
         text(root.findViewById(Target.CHAT_LAST_MESSAGE), palette.secondary, 12, false);
         text(root.findViewById(Target.CHAT_UNREAD), palette.accent, 12, true);
         View close = root.findViewById(Target.CHAT_CLOSE);
@@ -262,7 +274,7 @@ final class TeamSpeakStyle {
         pad(partner, 16, 9);
 
         View composer = root.findViewById(Target.CHAT_COMPOSER);
-        composer.setBackgroundColor(palette.surface);
+        setBackgroundPreservingPadding(composer, barBackground(composer, palette.surface, true, false));
         TextView input = root.findViewById(Target.CHAT_INPUT);
         input.setBackgroundTintList(null);
         StateListDrawable inputBackground = new StateListDrawable();
@@ -288,18 +300,40 @@ final class TeamSpeakStyle {
         sendLayout.gravity = Gravity.BOTTOM;
         sendLayout.setMarginStart(dp(send, 8));
         sendLayout.setMarginEnd(dp(send, 8));
-        tintImage(root, Target.CHAT_BOLD, palette.secondary);
-        tintImage(root, Target.CHAT_ITALIC, palette.secondary);
-        tintImage(root, Target.CHAT_UNDERLINE, palette.secondary);
+
+        styleChatFormatButton(root.findViewById(Target.CHAT_BOLD));
+        styleChatFormatButton(root.findViewById(Target.CHAT_ITALIC));
+        styleChatFormatButton(root.findViewById(Target.CHAT_UNDERLINE));
+    }
+
+    private void styleChatFormatButton(View view) {
+        if (!(view instanceof ImageView)) {
+            return;
+        }
+        ImageView icon = (ImageView) view;
+        icon.setImageTintList(ColorStateList.valueOf(palette.secondary));
+        icon.setMinimumWidth(dp(icon, 44));
+        icon.setMinimumHeight(dp(icon, 44));
+        icon.setBackground(ripple(icon, Color.TRANSPARENT, Math.max(8, palette.radius - 6)));
     }
 
     private void styleMessage(View root) {
-        text(root.findViewById(Target.MESSAGE_AUTHOR), palette.accent, 14, true);
+        float scale = appearance.chatTextScale / 100f;
+        float authorSp = 14f * Math.min(1.15f, Math.max(0.9f, scale));
+        float messageSp = 14f * scale;
+        TextView author = root.findViewById(Target.MESSAGE_AUTHOR);
+        author.setTextColor(palette.accent);
+        author.setTextSize(authorSp);
+        author.setTypeface(MEDIUM);
+
         TextView message = root.findViewById(Target.MESSAGE_TEXT);
-        text(message, palette.text, 14, false);
+        message.setTextColor(palette.text);
+        message.setTextSize(messageSp);
         message.setLinkTextColor(palette.accent);
+
         text(root.findViewById(Target.MESSAGE_TIME), palette.secondary, 11, false);
-        pad(root.findViewById(Target.MESSAGE_BUBBLE), 10, 7);
+        pad(root.findViewById(Target.MESSAGE_BUBBLE),
+                appearance.density.scaleDp(10), appearance.density.scaleDp(7));
     }
 
     boolean applyBoundBackground(View view, int resource) {
@@ -312,21 +346,11 @@ final class TeamSpeakStyle {
 
     private boolean renderBoundBackground(View view, int resource) {
         if (view.getId() == Target.MESSAGE_BUBBLE) {
-            int fill;
-            switch (resource) {
-                case Target.INCOMING:
-                    fill = palette.card;
-                    break;
-                case Target.OUTGOING:
-                    fill = palette.outgoing;
-                    break;
-                case Target.SYSTEM_MESSAGE:
-                    fill = palette.surface;
-                    break;
-                default:
-                    return false;
+            if (resource != Target.INCOMING && resource != Target.OUTGOING
+                    && resource != Target.SYSTEM_MESSAGE) {
+                return false;
             }
-            view.setBackground(shape(view, fill, palette.radius));
+            view.setBackground(messageBubble(view, palette, appearance.bubbleStyle, resource));
             return true;
         }
 
@@ -344,6 +368,46 @@ final class TeamSpeakStyle {
         return false;
     }
 
+    static GradientDrawable messageBubble(View view, ThemePalette p,
+                                          Appearance.BubbleStyle style, int resource) {
+        GradientDrawable drawable = new GradientDrawable();
+        if (style == Appearance.BubbleStyle.FLAT) {
+            int fill = resource == Target.OUTGOING ? p.control
+                    : (resource == Target.SYSTEM_MESSAGE ? p.surface : Color.TRANSPARENT);
+            int stroke = resource == Target.OUTGOING ? p.accent : p.outline;
+            drawable.setColor(fill);
+            drawable.setStroke(dp(view, 1), stroke);
+        } else {
+            int fill;
+            if (resource == Target.OUTGOING) {
+                fill = p.outgoing;
+            } else if (resource == Target.SYSTEM_MESSAGE) {
+                fill = p.surface;
+            } else {
+                fill = p.card;
+            }
+            drawable.setColor(fill);
+            if (p.oled && p.oledBorders) {
+                drawable.setStroke(dp(view, 1), p.dialogOutline);
+            }
+        }
+
+        float full = dp(view, p.radius);
+        if (style == Appearance.BubbleStyle.MODERN && resource != Target.SYSTEM_MESSAGE) {
+            float tail = dp(view, Math.max(4, Math.min(6, p.radius / 3)));
+            if (resource == Target.OUTGOING) {
+                drawable.setCornerRadii(new float[]{full, full, full, full, tail, tail, full, full});
+            } else {
+                drawable.setCornerRadii(new float[]{full, full, full, full, full, full, tail, tail});
+            }
+        } else if (resource == Target.SYSTEM_MESSAGE) {
+            drawable.setCornerRadius(dp(view, Math.max(8, p.radius - 4)));
+        } else {
+            drawable.setCornerRadius(full);
+        }
+        return drawable;
+    }
+
     void applyVoiceControl(Paint overlay, Paint base, Paint glyph, boolean pressed, boolean attention) {
         // Keep the app's original halo for controls that are drawing attention.
         overlay.setColorFilter(pressed || overlay.getColor() == 0xff111111
@@ -352,6 +416,21 @@ final class TeamSpeakStyle {
         glyph.setColorFilter(palette.glyphFilter);
         if (!attention) {
             base.clearShadowLayer();
+        }
+    }
+
+    void handlePttPressState(View button, boolean pressed) {
+        Boolean previous = pttPressedStates.put(button, pressed);
+        if (pttSettings.hapticFeedback && previous != null && previous != pressed) {
+            performPttHaptic(button, pressed);
+        }
+    }
+
+    static void performPttHaptic(View view, boolean active) {
+        if (active) {
+            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+        } else if (Build.VERSION.SDK_INT >= 27) {
+            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY_RELEASE);
         }
     }
 
@@ -366,18 +445,29 @@ final class TeamSpeakStyle {
 
     void updatePttOverlay(ImageView button) {
         Drawable icon = button.getDrawable();
+        PttButton.Overlay overlay = null;
         if (icon != null) {
-            PttButton.Overlay overlay;
             if (icon instanceof PttButton.Overlay) {
                 overlay = (PttButton.Overlay) icon;
             } else {
                 overlay = new PttButton.Overlay(icon, pttButton);
                 button.setImageDrawable(overlay);
             }
-            overlay.configure(pttSettings.style, palette);
+            overlay.configure(pttSettings.style, palette, pttSettings.idleOpacity);
         }
         boolean current = pttSettings.style == PttButton.Style.CURRENT;
-        button.setBackground(current ? shape(button, palette.control, palette.radius) : null);
+        if (current) {
+            GradientDrawable bg = shape(button, palette.control, palette.radius);
+            if (palette.oled && palette.oledBorders) {
+                bg.setStroke(dp(button, 1), palette.dialogOutline);
+            }
+            if (overlay != null) {
+                bg.setAlpha(overlay.effectiveAlpha());
+            }
+            button.setBackground(bg);
+        } else {
+            button.setBackground(null);
+        }
         button.setColorFilter(current ? palette.glyphFilter : null);
         pttLayout.resizeOverlay(button, pttSettings.floatingSize);
     }
@@ -416,9 +506,40 @@ final class TeamSpeakStyle {
         }
     }
 
+    private Drawable barBackground(View view, int fill, boolean borderTop, boolean borderBottom) {
+        if ((palette.oled && !palette.oledBorders) || (!borderTop && !borderBottom)) {
+            return new ColorDrawable(fill);
+        }
+        int line = Math.max(1, dp(view, 1));
+        LayerDrawable layers = new LayerDrawable(new Drawable[]{
+                new ColorDrawable(palette.divider),
+                new ColorDrawable(fill)
+        });
+        layers.setLayerInset(1, 0, borderTop ? line : 0, 0, borderBottom ? line : 0);
+        layers.setPadding(0, 0, 0, 0);
+        return layers;
+    }
+
+    private static void setBackgroundPreservingPadding(View view, Drawable background) {
+        int start = view.getPaddingStart();
+        int top = view.getPaddingTop();
+        int end = view.getPaddingEnd();
+        int bottom = view.getPaddingBottom();
+        view.setBackground(background);
+        view.setPaddingRelative(start, top, end, bottom);
+    }
+
     private InsetDrawable bookmarkCard(View view, int fill) {
         int space = dp(view, 3);
-        return new InsetDrawable(ripple(view, fill, palette.radius), 0, space, 0, space);
+        return new InsetDrawable(cardRipple(view, fill, palette.radius), 0, space, 0, space);
+    }
+
+    RippleDrawable cardRipple(View view, int fill, int radius) {
+        GradientDrawable content = shape(view, fill, radius);
+        if (palette.oled && palette.oledBorders) {
+            content.setStroke(dp(view, 1), palette.dialogOutline);
+        }
+        return new RippleDrawable(palette.ripple, content, shape(view, Color.WHITE, radius));
     }
 
     RippleDrawable ripple(View view, int fill, int radius) {
@@ -491,7 +612,7 @@ final class TeamSpeakStyle {
         if (previous == null || previous == label.getCurrentTextColor()) {
             label.setTextColor(palette.secondary);
         }
-        label.setTextSize(14);
+        label.setTextSize(14 + appearance.density.textDelta);
     }
 
     void updateBoundClient(View item, ColorStateList originalColors) {

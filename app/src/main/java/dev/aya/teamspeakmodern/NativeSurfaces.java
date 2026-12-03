@@ -306,13 +306,14 @@ final class NativeSurfaces {
     }
 
     private void paintSettingRow(ViewGroup row, ThemePalette p) {
+        Appearance.Density density = style.appearance().density;
         int space = dp(row, 2);
-        setBackground(row, new InsetDrawable(style.ripple(row, p.card, p.radius), 0, space, 0, space));
-        row.setMinimumHeight(dp(row, 54));
+        setBackground(row, new InsetDrawable(style.cardRipple(row, p.card, p.radius), 0, space, 0, space));
+        row.setMinimumHeight(dp(row, density.scaleDp(54)));
         if (preferenceRow.isInstance(row)
                 || row.getClass().getName().equals(Target.PACKAGE + ".settings.CustomElementCheckBox")
                 || row.getClass().getName().equals(Target.PACKAGE + ".settings.t")) {
-            TeamSpeakStyle.pad(row, 14, 10);
+            TeamSpeakStyle.pad(row, 14, density.scaleDp(10));
         }
         int trailingControl = moveCheckboxToEnd(row);
         boolean first = true;
@@ -335,7 +336,8 @@ final class NativeSurfaces {
                     label.setGravity(Gravity.START | (label.getGravity() & Gravity.VERTICAL_GRAVITY_MASK));
                 }
                 originalTextColors.putIfAbsent(label, label.getTextColors().getDefaultColor());
-                text(label, first ? p.text : p.secondary, first ? 16 : 13, first);
+                text(label, first ? p.text : p.secondary,
+                        first ? 16 + density.textDelta : 13, first);
                 if (!first) {
                     label.setTypeface(Typeface.DEFAULT);
                 }
@@ -446,10 +448,22 @@ final class NativeSurfaces {
     private final class ViewObserver implements View.OnAttachStateChangeListener,
             ViewTreeObserver.OnGlobalLayoutListener {
         private final View root;
+        private final Runnable pendingPass;
         private ViewTreeObserver observer;
+        private boolean scheduled;
 
         ViewObserver(View root) {
             this.root = root;
+            this.pendingPass = () -> {
+                scheduled = false;
+                if (!root.isAttachedToWindow()) {
+                    return;
+                }
+                Surface surface = roots.get(root);
+                if (surface != null) {
+                    renderRoot(root, surface);
+                }
+            };
         }
 
         @Override
@@ -460,6 +474,10 @@ final class NativeSurfaces {
 
         @Override
         public void onViewDetachedFromWindow(View ignored) {
+            if (scheduled) {
+                root.removeCallbacks(pendingPass);
+                scheduled = false;
+            }
             if (observer != null && observer.isAlive()) {
                 observer.removeOnGlobalLayoutListener(this);
             }
@@ -468,9 +486,9 @@ final class NativeSurfaces {
 
         @Override
         public void onGlobalLayout() {
-            Surface surface = roots.get(root);
-            if (surface != null) {
-                renderRoot(root, surface);
+            if (!scheduled && roots.containsKey(root)) {
+                scheduled = true;
+                root.post(pendingPass);
             }
         }
     }

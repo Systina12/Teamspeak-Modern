@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
@@ -30,6 +31,8 @@ abstract class SettingsDialog {
     final boolean zh;
     private final Dialog dialog;
     private final TextView title;
+    private final TextView footerNote;
+    private final Button reset;
     private final Button done;
 
     SettingsDialog(Context context, TeamSpeakStyle style, String english, String chinese) {
@@ -45,6 +48,17 @@ abstract class SettingsDialog {
         dialog.setContentView(scroll);
 
         title = addHeading(zh ? chinese : english);
+
+        footerNote = new TextView(context);
+        footerNote.setVisibility(View.GONE);
+        pad(footerNote, 8, 4);
+
+        reset = new Button(context);
+        reset.setText(zh ? "恢复默认" : "Reset");
+        reset.setAllCaps(false);
+        pad(reset, 16, 0);
+        reset.setOnClickListener(view -> onReset());
+
         done = new Button(context);
         done.setText(zh ? "完成" : "Done");
         done.setAllCaps(false);
@@ -52,12 +66,44 @@ abstract class SettingsDialog {
         done.setOnClickListener(view -> dialog.dismiss());
     }
 
+    final void setFooterNote(String note) {
+        footerNote.setText(note);
+        footerNote.setVisibility(note != null && !note.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    void onReset() {}
+
+    boolean supportsReset() {
+        return false;
+    }
+
     final void show() {
-        LinearLayout.LayoutParams buttonSize = new LinearLayout.LayoutParams(
+        if (footerNote.getVisibility() == View.VISIBLE) {
+            LinearLayout.LayoutParams noteSize = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            noteSize.topMargin = dp(footerNote, 8);
+            panel.addView(footerNote, noteSize);
+        }
+
+        LinearLayout actions = new LinearLayout(panel.getContext());
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams actionsSize = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        actionsSize.topMargin = dp(done, 12);
+
+        if (supportsReset()) {
+            LinearLayout.LayoutParams resetSize = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(reset, 44));
+            actions.addView(reset, resetSize);
+        }
+        View spacer = new View(panel.getContext());
+        actions.addView(spacer, new LinearLayout.LayoutParams(0, 1, 1));
+        LinearLayout.LayoutParams doneSize = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, dp(done, 48));
-        buttonSize.gravity = Gravity.END;
-        buttonSize.topMargin = dp(done, 12);
-        panel.addView(done, buttonSize);
+        actions.addView(done, doneSize);
+        panel.addView(actions, actionsSize);
+
         render();
 
         Window window = window();
@@ -85,8 +131,18 @@ abstract class SettingsDialog {
 
     private void render() {
         ThemePalette p = style.palette();
-        panel.setBackground(shape(panel, p.background, p.radius + 8));
+        GradientDrawable background = shape(panel, p.dialog, p.radius + 8);
+        background.setStroke(dp(panel, 1), p.dialogOutline);
+        panel.setBackground(background);
         text(title, p.text, 24, true);
+        if (footerNote.getVisibility() == View.VISIBLE) {
+            text(footerNote, p.secondary, 12, false);
+        }
+        if (supportsReset()) {
+            reset.setBackgroundTintList(null);
+            reset.setBackground(style.ripple(reset, Color.TRANSPARENT, p.radius));
+            reset.setTextColor(p.accent);
+        }
         done.setBackgroundTintList(null);
         done.setBackground(style.ripple(done, p.control, p.radius));
         done.setTextColor(p.text);
@@ -110,7 +166,7 @@ abstract class SettingsDialog {
         }
     }
 
-    static void addOption(RadioGroup group, String label, boolean selected) {
+    static RadioButton addOption(RadioGroup group, String label, boolean selected) {
         RadioButton option = new RadioButton(group.getContext());
         option.setId(View.generateViewId());
         option.setText(label);
@@ -122,6 +178,7 @@ abstract class SettingsDialog {
         if (selected) {
             group.check(option.getId());
         }
+        return option;
     }
 
     final void styleOptions(RadioGroup group, boolean enabled) {
@@ -174,7 +231,7 @@ abstract class SettingsDialog {
 
         void update(TeamSpeakStyle style) {
             ThemePalette p = style.palette();
-            setBackground(style.ripple(this, p.card, p.radius));
+            setBackground(style.cardRipple(this, p.card, p.radius));
             pad(this, 16, 12);
             text(title, p.text, 17, true);
             text(summary, p.secondary, 13, false);

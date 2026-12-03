@@ -33,6 +33,8 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage {
+    static final String VERSION_NAME = "0.5.0";
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam pkg) {
         if (!Target.PACKAGE.equals(pkg.packageName) || !Target.PACKAGE.equals(pkg.processName)) {
@@ -60,9 +62,9 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
                                 @Override
                                 public void onLowMemory() {}
                             });
-                            XposedBridge.log("TeamSpeak Modern 0.5.0: UI hooks loaded for 3.4.9");
+                            XposedBridge.log("TeamSpeak Modern " + VERSION_NAME + ": UI hooks loaded for 3.4.9");
                         } else {
-                            XposedBridge.log("TeamSpeak Modern 0.5.0: unsupported TeamSpeak build "
+                            XposedBridge.log("TeamSpeak Modern " + VERSION_NAME + ": unsupported TeamSpeak build "
                                     + version + " (expected " + Target.VERSION + ")");
                         }
                     }
@@ -129,7 +131,7 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
         hookChannelRowDefaults(loader);
         hookClientText(loader, style);
         hookVoiceControls(loader, style);
-        hookPttOverlayFeedback(loader);
+        hookPttOverlayFeedback(loader, style);
     }
 
     private static void hookSettings(ClassLoader loader, TeamSpeakStyle style) {
@@ -310,10 +312,12 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
                     protected void beforeHookedMethod(MethodHookParam param) {
                         View button = (View) param.thisObject;
                         boolean attention = XposedHelpers.getBooleanField(button, "x");
-                        if (button.getId() == Target.PTT && !attention
-                                && style.drawConfiguredPtt(button, (Canvas) param.args[0])) {
-                            param.setResult(null);
-                            return;
+                        if (button.getId() == Target.PTT) {
+                            style.handlePttPressState(button, button.isPressed());
+                            if (!attention && style.drawConfiguredPtt(button, (Canvas) param.args[0])) {
+                                param.setResult(null);
+                                return;
+                            }
                         }
                         Paint overlay = (Paint) XposedHelpers.getObjectField(button, "r");
                         Paint base = (Paint) XposedHelpers.getObjectField(button, "w");
@@ -323,20 +327,31 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
                 });
     }
 
-    private static void hookPttOverlayFeedback(ClassLoader loader) {
+    private static void hookPttOverlayFeedback(ClassLoader loader, TeamSpeakStyle style) {
         XposedHelpers.findAndHookMethod("t4.n", loader, "onTouch", View.class, MotionEvent.class,
                 new XC_MethodHook() {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
                         int action = ((MotionEvent) param.args[1]).getActionMasked();
-                        if (action != MotionEvent.ACTION_DOWN && action != MotionEvent.ACTION_UP) {
+                        if (action != MotionEvent.ACTION_DOWN
+                                && action != MotionEvent.ACTION_UP
+                                && action != MotionEvent.ACTION_CANCEL) {
                             return;
                         }
                         ImageView button = (ImageView) param.args[0];
                         if (button.getDrawable() instanceof PttButton.Overlay) {
                             Object controller = XposedHelpers.getObjectField(param.thisObject, "A");
-                            boolean active = XposedHelpers.getBooleanField(controller, "f");
-                            ((PttButton.Overlay) button.getDrawable()).setActive(active);
+                            boolean active = action != MotionEvent.ACTION_CANCEL
+                                    && XposedHelpers.getBooleanField(controller, "f");
+                            PttButton.Overlay overlay = (PttButton.Overlay) button.getDrawable();
+                            boolean changed = overlay.setActive(active);
+                            Drawable bg = button.getBackground();
+                            if (bg != null) {
+                                bg.setAlpha(overlay.effectiveAlpha());
+                            }
+                            if (changed && style.pttSettings().hapticFeedback) {
+                                TeamSpeakStyle.performPttHaptic(button, active);
+                            }
                         }
                     }
                 });

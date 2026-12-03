@@ -13,7 +13,9 @@ final class PttButton {
     enum Style {
         CURRENT("current", "Current style", "当前样式"),
         MICROPHONE("microphone", "Round microphone", "圆形麦克风"),
-        TEXT("text", "PTT text pill", "PTT 文字胶囊");
+        TEXT("text", "PTT text pill", "PTT 文字胶囊"),
+        OUTLINE_RING("outline_ring", "Minimal ring", "极简圆环"),
+        ROUNDED_SQUARE("rounded_square", "Rounded square", "圆角方形");
 
         final String key;
         private final String english;
@@ -50,28 +52,71 @@ final class PttButton {
     void draw(Canvas canvas, int width, int height, Style style, ThemePalette palette,
               boolean active, int alpha, Drawable currentIcon) {
         float size = Math.min(width, height) * 0.8f;
-        if (size <= 0) {
+        if (size <= 0 || palette == null) {
             return;
         }
         float x = width * 0.5f;
         float y = height * 0.5f;
         boolean pill = style == Style.TEXT;
+        boolean ring = style == Style.OUTLINE_RING;
+        boolean squircle = style == Style.ROUNDED_SQUARE;
         float halfWidth = size * 0.5f;
         float halfHeight = pill ? size * 0.31f : halfWidth;
-        int fill = active ? palette.accent : palette.control;
-        int foreground = active
-                ? (Color.luminance(fill) > 0.179f ? Color.BLACK : Color.WHITE)
-                : palette.text;
+        float cornerRadius = squircle ? size * 0.28f : halfHeight;
 
-        color(fill, alpha);
-        canvas.drawRoundRect(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight,
-                halfHeight, halfHeight, paint);
+        if (active) {
+            float haloPad = size * 0.08f;
+            color(palette.accent, Math.round(alpha * 0.26f));
+            canvas.drawRoundRect(
+                    x - halfWidth - haloPad, y - halfHeight - haloPad,
+                    x + halfWidth + haloPad, y + halfHeight + haloPad,
+                    cornerRadius + haloPad, cornerRadius + haloPad, paint);
+        }
+
+        int fill = active ? palette.accent : palette.control;
+        int foreground;
+        if (ring && !active) {
+            foreground = palette.text;
+        } else {
+            foreground = active
+                    ? (Color.luminance(fill) > 0.179f ? Color.BLACK : Color.WHITE)
+                    : palette.text;
+        }
+
+        if (ring) {
+            int ringBg = active ? palette.accent : palette.surface;
+            int ringAlpha = active ? alpha : Math.round(alpha * 0.42f);
+            color(ringBg, ringAlpha);
+            canvas.drawRoundRect(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight,
+                    cornerRadius, cornerRadius, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(2f, size * 0.055f));
+            paint.setColor(active ? palette.accent : palette.accent);
+            paint.setAlpha(alpha);
+            canvas.drawRoundRect(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight,
+                    cornerRadius, cornerRadius, paint);
+        } else {
+            color(fill, alpha);
+            canvas.drawRoundRect(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight,
+                    cornerRadius, cornerRadius, paint);
+            if (!active) {
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(Math.max(1.5f, size * 0.025f));
+                paint.setColor(palette.dialogOutline);
+                paint.setAlpha(alpha);
+                canvas.drawRoundRect(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight,
+                        cornerRadius, cornerRadius, paint);
+            }
+        }
 
         if (style == Style.CURRENT && currentIcon != null) {
             int iconHalf = Math.round(Math.min(width, height) * 0.25f);
+            int previousAlpha = currentIcon.getAlpha();
+            currentIcon.setAlpha(alpha);
             currentIcon.setBounds(Math.round(x) - iconHalf, Math.round(y) - iconHalf,
                     Math.round(x) + iconHalf, Math.round(y) + iconHalf);
             currentIcon.draw(canvas);
+            currentIcon.setAlpha(previousAlpha);
         } else if (pill) {
             color(foreground, alpha);
             paint.setTextSize(size * 0.31f);
@@ -109,6 +154,7 @@ final class PttButton {
         private final PttButton renderer;
         private Style style = Style.CURRENT;
         private ThemePalette palette;
+        private int idleOpacity = PttSettings.DEFAULT_OPACITY;
         private boolean active;
         private int alpha = 255;
 
@@ -117,17 +163,34 @@ final class PttButton {
             this.renderer = renderer;
         }
 
-        void configure(Style style, ThemePalette palette) {
+        void configure(Style style, ThemePalette palette, int idleOpacity) {
             this.style = style;
             this.palette = palette;
+            this.idleOpacity = idleOpacity;
             invalidateSelf();
         }
 
-        void setActive(boolean active) {
+        boolean isActive() {
+            return active;
+        }
+
+        boolean setActive(boolean active) {
             if (this.active != active) {
                 this.active = active;
                 invalidateSelf();
+                return true;
             }
+            return false;
+        }
+
+        int effectiveAlpha() {
+            if (active) {
+                return 255;
+            }
+            if (idleOpacity < PttSettings.DEFAULT_OPACITY) {
+                return Math.max(1, Math.round(255f * (idleOpacity / 100f)));
+            }
+            return alpha;
         }
 
         @Override
@@ -137,15 +200,22 @@ final class PttButton {
 
         @Override
         public void draw(Canvas canvas) {
+            int drawAlpha = effectiveAlpha();
             if (style == Style.CURRENT) {
-                original.draw(canvas);
+                if (drawAlpha != alpha) {
+                    original.setAlpha(drawAlpha);
+                    original.draw(canvas);
+                    original.setAlpha(alpha);
+                } else {
+                    original.draw(canvas);
+                }
                 return;
             }
 
             Rect bounds = getBounds();
             int checkpoint = canvas.save();
             canvas.translate(bounds.left, bounds.top);
-            renderer.draw(canvas, bounds.width(), bounds.height(), style, palette, active, alpha, null);
+            renderer.draw(canvas, bounds.width(), bounds.height(), style, palette, active, drawAlpha, null);
             canvas.restoreToCount(checkpoint);
         }
 
