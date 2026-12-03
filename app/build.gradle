@@ -1,0 +1,25 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.aya.teamspeakmodern'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'dev.aya.teamspeakmodern'
+        minSdk 24
+        targetSdk 35
+        versionCode 6
+        versionName '0.5.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    compileOnly 'de.robv.android.xposed:api:82'
+}

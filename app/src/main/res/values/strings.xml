@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">TeamSpeak Modern</string>
+    <string name="module_description">Themes for TeamSpeak 3.4.9 screens, menus and dialogs.</string>
+    <string-array name="module_scope">
+        <item>com.teamspeak.ts3client</item>
+    </string-array>
+</resources>

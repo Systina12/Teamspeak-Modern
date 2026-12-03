@@ -1,0 +1,344 @@
+package dev.aya.teamspeakmodern;
+
+import android.app.Activity;
+import android.app.Application;
+import android.app.Dialog;
+import android.content.ComponentCallbacks;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
+
+import de.robv.android.xposed.IXposedHookLoadPackage;
+import de.robv.android.xposed.XC_MethodHook;
+import de.robv.android.xposed.XposedBridge;
+import de.robv.android.xposed.XposedHelpers;
+import de.robv.android.xposed.callbacks.XC_LoadPackage;
+
+public final class TeamSpeakModule implements IXposedHookLoadPackage {
+    @Override
+    public void handleLoadPackage(XC_LoadPackage.LoadPackageParam pkg) {
+        if (!Target.PACKAGE.equals(pkg.packageName) || !Target.PACKAGE.equals(pkg.processName)) {
+            return;
+        }
+
+        XposedHelpers.findAndHookMethod(Application.class, "attach", Context.class,
+                new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) throws Throwable {
+                        Context context = (Context) param.args[0];
+                        PackageInfo info = context.getPackageManager()
+                                .getPackageInfo(Target.PACKAGE, 0);
+                        long version = Build.VERSION.SDK_INT >= 28
+                                ? info.getLongVersionCode() : info.versionCode;
+                        if (version == Target.VERSION) {
+                            TeamSpeakStyle style = new TeamSpeakStyle(context);
+                            install(pkg.classLoader, style);
+                            ((Application) param.thisObject).registerComponentCallbacks(new ComponentCallbacks() {
+                                @Override
+                                public void onConfigurationChanged(Configuration next) {
+                                    style.refresh();
+                                }
+
+                                @Override
+                                public void onLowMemory() {}
+                            });
+                            XposedBridge.log("TeamSpeak Modern 0.5.0: UI hooks loaded for 3.4.9");
+                        } else {
+                            XposedBridge.log("TeamSpeak Modern 0.5.0: unsupported TeamSpeak build "
+                                    + version + " (expected " + Target.VERSION + ")");
+                        }
+                    }
+                });
+    }
+
+    private static void install(ClassLoader loader, TeamSpeakStyle style) {
+        NativeSurfaces nativeSurfaces = style.initSurfaces(XposedHelpers.findClass(
+                Target.PACKAGE + ".settings.j2", loader));
+        XposedHelpers.findAndHookMethod(LayoutInflater.class, "inflate", int.class,
+                ViewGroup.class, boolean.class, new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        int layout = (int) param.args[0];
+                        if (layout < Target.CHAT || layout > Target.MAIN
+                                || !(param.getResult() instanceof View)) {
+                            return;
+                        }
+
+                        View root = (View) param.getResult();
+                        // For attachToRoot, inflate returns the parent. These layouts have one root.
+                        if ((boolean) param.args[2] && root == param.args[1]) {
+                            ViewGroup parent = (ViewGroup) root;
+                            root = parent.getChildAt(parent.getChildCount() - 1);
+                        }
+                        if (root != null && Target.PACKAGE.equals(
+                                root.getResources().getResourcePackageName(layout))) {
+                            style.applyLayout(layout, root);
+                        }
+                    }
+                });
+
+        XposedHelpers.findAndHookMethod(View.class, "setBackgroundResource", int.class,
+                new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) {
+                        if (style.applyBoundBackground((View) param.thisObject, (int) param.args[0])) {
+                            param.setResult(null);
+                        }
+                    }
+                });
+
+        XposedHelpers.findAndHookMethod(Target.ACTIVITY, loader, "onCreate", Bundle.class,
+                new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        Activity activity = (Activity) param.thisObject;
+                        View toolbar = activity.findViewById(Target.TOOLBAR);
+                        if (toolbar != null) {
+                            style.applyWindow(activity.getWindow());
+                            style.tintToolbar(toolbar);
+                            ViewGroup content = activity.findViewById(android.R.id.content);
+                            for (int i = 0; i < content.getChildCount(); i++) {
+                                nativeSurfaces.attach(content.getChildAt(i), NativeSurfaces.Surface.PAGE);
+                            }
+                        }
+                    }
+                });
+
+        hookSettings(loader, style);
+        hookNativeWindows(loader, nativeSurfaces, style.pttLayout());
+        WebTheme.install(style);
+        hookToolbar(loader, style);
+        hookChannelRowDefaults(loader);
+        hookClientText(loader, style);
+        hookVoiceControls(loader, style);
+        hookPttOverlayFeedback(loader);
+    }
+
+    private static void hookSettings(ClassLoader loader, TeamSpeakStyle style) {
+        XposedHelpers.findAndHookMethod(Target.SETTINGS, loader, "j3", new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                LinearLayout list = (LinearLayout) XposedHelpers.getObjectField(param.thisObject, "a1");
+                Context context = list.getContext();
+                boolean zh = Appearance.chineseUi(context);
+                SettingsDialog.Entry appearance = new SettingsDialog.Entry(context,
+                        zh ? "界面外观" : "Appearance",
+                        () -> style.appearance().summary(context),
+                        () -> new AppearanceDialog(context, style).show());
+                SettingsDialog.Entry ptt = new SettingsDialog.Entry(context,
+                        zh ? "PTT 与按钮大小" : "PTT and button sizes",
+                        () -> PttSettingsDialog.summary(context, style.pttSettings()),
+                        () -> new PttSettingsDialog(context, style).show());
+
+                addSettingsEntry(list, style, appearance, 0, 12, 4);
+                addSettingsEntry(list, style, ptt, 1, 4, 12);
+            }
+        });
+    }
+
+    private static void addSettingsEntry(LinearLayout list, TeamSpeakStyle style,
+                                         SettingsDialog.Entry entry, int index, int top, int bottom) {
+        LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        size.setMargins(0, TeamSpeakStyle.dp(list, top), 0, TeamSpeakStyle.dp(list, bottom));
+        list.addView(entry, index, size);
+        style.addEntry(entry);
+    }
+
+    private static void hookNativeWindows(ClassLoader loader, NativeSurfaces nativeSurfaces,
+                                          PttLayout pttLayout) {
+        Class<?> fragmentClass = XposedHelpers.findClass("androidx.fragment.app.n", loader);
+        Class<?> dialogFragment = XposedHelpers.findClass("androidx.fragment.app.d", loader);
+        XposedHelpers.findAndHookMethod(fragmentClass, "D1",
+                LayoutInflater.class, ViewGroup.class, Bundle.class, new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        Object fragment = param.thisObject;
+                        if (param.hasThrowable() || (dialogFragment.isInstance(fragment)
+                                && XposedHelpers.callMethod(fragment, "Q2") != null)) {
+                            return;
+                        }
+                        View root = (View) XposedHelpers.callMethod(fragment, "v0");
+                        boolean settings = fragment.getClass().getName().equals(Target.SETTINGS);
+                        nativeSurfaces.attach(root, settings ? NativeSurfaces.Surface.SETTINGS
+                                : NativeSurfaces.Surface.PAGE);
+                    }
+                });
+
+        XposedHelpers.findAndHookMethod(Dialog.class, "show", new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                Dialog dialog = (Dialog) param.thisObject;
+                if (!param.hasThrowable() && Target.PACKAGE.equals(dialog.getContext().getPackageName())) {
+                    nativeSurfaces.attachDialog(dialog);
+                }
+            }
+        });
+
+        XposedHelpers.findAndHookMethod(fragmentClass, "S1", new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                Object fragment = param.thisObject;
+                if (!param.hasThrowable() && dialogFragment.isInstance(fragment)) {
+                    Dialog dialog = (Dialog) XposedHelpers.callMethod(fragment, "Q2");
+                    if (dialog != null && dialog.isShowing()) {
+                        nativeSurfaces.attachDialog(dialog);
+                    }
+                }
+            }
+        });
+
+        XC_MethodHook popup = new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) {
+                nativeSurfaces.attachPopup((PopupWindow) param.thisObject);
+            }
+        };
+        XposedHelpers.findAndHookMethod(PopupWindow.class, "showAsDropDown",
+                View.class, int.class, int.class, int.class, popup);
+        XposedHelpers.findAndHookMethod(PopupWindow.class, "showAtLocation",
+                View.class, int.class, int.class, int.class, popup);
+
+        Class<?> session = XposedHelpers.findClass("u4.w", loader);
+        XposedHelpers.findAndHookConstructor("t4.o", loader, Context.class, session,
+                SharedPreferences.class, new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        Object owner = param.thisObject;
+                        ImageView overlay = (ImageView) XposedHelpers.getObjectField(owner, "i");
+                        WindowManager manager = (WindowManager) XposedHelpers.getObjectField(owner, "h");
+                        WindowManager.LayoutParams params =
+                                (WindowManager.LayoutParams) XposedHelpers.getObjectField(owner, "j");
+                        pttLayout.trackOverlay(overlay, manager, params);
+                        nativeSurfaces.attach(overlay, NativeSurfaces.Surface.PTT_OVERLAY);
+                    }
+                });
+    }
+
+    private static void hookToolbar(ClassLoader loader, TeamSpeakStyle style) {
+        XposedHelpers.findAndHookMethod("androidx.appcompat.widget.Toolbar", loader,
+                "setNavigationIcon", Drawable.class, new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        View view = (View) param.thisObject;
+                        if (view.getId() == Target.TOOLBAR) {
+                            style.tintToolbarIcon((Drawable) param.args[0]);
+                        }
+                    }
+                });
+        XposedHelpers.findAndHookMethod("e5.o", loader, "b", Menu.class, int.class,
+                new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        MenuItem settings = ((Menu) param.args[0]).findItem(10001);
+                        if (settings != null) {
+                            style.tintToolbarIcon(settings.getIcon());
+                        }
+                    }
+                });
+    }
+
+    private static void hookClientText(ClassLoader loader, TeamSpeakStyle style) {
+        Class<?> channel = XposedHelpers.findClass("u4.b", loader);
+        Class<?> client = XposedHelpers.findClass("u4.j", loader);
+        XposedHelpers.findAndHookMethod("v4.l", loader, "r0", channel, client,
+                new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        Object holder = param.thisObject;
+                        View item = (View) XposedHelpers.getObjectField(holder, "r");
+                        ColorStateList initial = (ColorStateList)
+                                XposedHelpers.getObjectField(holder, "e0");
+                        style.updateBoundClient(item, initial);
+                    }
+                });
+    }
+
+    private static void hookChannelRowDefaults(ClassLoader loader) {
+        Class<?> adapter = XposedHelpers.findClass("v4.u", loader);
+        Class<?> session = XposedHelpers.findClass("u4.w", loader);
+        Class<?> tree = XposedHelpers.findClass("v4.c", loader);
+        XposedHelpers.findAndHookConstructor(adapter, session, tree, new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                Object instance = param.thisObject;
+                SharedPreferences preferences = (SharedPreferences)
+                        XposedHelpers.getObjectField(instance, "h");
+                if (!preferences.contains("client_height")) {
+                    XposedHelpers.setIntField(instance, "o", 36);
+                }
+                if (!preferences.contains("channel_height")) {
+                    XposedHelpers.setIntField(instance, "p", 40);
+                }
+            }
+        });
+    }
+
+    private static void hookVoiceControls(ClassLoader loader, TeamSpeakStyle style) {
+        Class<?> buttonClass = XposedHelpers.findClass(Target.FLOATING_BUTTON, loader);
+        XC_MethodHook rememberIcon = new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                View button = (View) param.thisObject;
+                Bitmap bitmap = (Bitmap) XposedHelpers.getObjectField(button, "v");
+                style.pttLayout().rememberIcon(button, bitmap);
+            }
+        };
+        XposedHelpers.findAndHookMethod(buttonClass, "setDrawable", Drawable.class, rememberIcon);
+        XposedHelpers.findAndHookMethod(buttonClass, "setBitmap", Bitmap.class, rememberIcon);
+        XposedHelpers.findAndHookMethod(buttonClass, "onDraw", Canvas.class,
+                new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) {
+                        View button = (View) param.thisObject;
+                        boolean attention = XposedHelpers.getBooleanField(button, "x");
+                        if (button.getId() == Target.PTT && !attention
+                                && style.drawConfiguredPtt(button, (Canvas) param.args[0])) {
+                            param.setResult(null);
+                            return;
+                        }
+                        Paint overlay = (Paint) XposedHelpers.getObjectField(button, "r");
+                        Paint base = (Paint) XposedHelpers.getObjectField(button, "w");
+                        Paint glyph = (Paint) XposedHelpers.getObjectField(button, "s");
+                        style.applyVoiceControl(overlay, base, glyph, button.isPressed(), attention);
+                    }
+                });
+    }
+
+    private static void hookPttOverlayFeedback(ClassLoader loader) {
+        XposedHelpers.findAndHookMethod("t4.n", loader, "onTouch", View.class, MotionEvent.class,
+                new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        int action = ((MotionEvent) param.args[1]).getActionMasked();
+                        if (action != MotionEvent.ACTION_DOWN && action != MotionEvent.ACTION_UP) {
+                            return;
+                        }
+                        ImageView button = (ImageView) param.args[0];
+                        if (button.getDrawable() instanceof PttButton.Overlay) {
+                            Object controller = XposedHelpers.getObjectField(param.thisObject, "A");
+                            boolean active = XposedHelpers.getBooleanField(controller, "f");
+                            ((PttButton.Overlay) button.getDrawable()).setActive(active);
+                        }
+                    }
+                });
+    }
+}
