@@ -33,7 +33,8 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage {
-    static final String VERSION_NAME = "0.6.0";
+    static final String VERSION_NAME = "0.6.1";
+    private static final String PTT_CANCEL_EVENT = "teamspeakModernPttCancelEvent";
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam pkg) {
@@ -131,7 +132,8 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
         hookChannelRowDefaults(loader);
         hookClientText(loader, style);
         hookVoiceControls(loader, style);
-        hookPttOverlayFeedback(loader, style);
+        hookPttTouch(loader, Target.PACKAGE + ".p0", false, style);
+        hookPttTouch(loader, "t4.n", true, style);
     }
 
     private static void hookSettings(ClassLoader loader, TeamSpeakStyle style) {
@@ -322,17 +324,48 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
                         Paint overlay = (Paint) XposedHelpers.getObjectField(button, "r");
                         Paint base = (Paint) XposedHelpers.getObjectField(button, "w");
                         Paint glyph = (Paint) XposedHelpers.getObjectField(button, "s");
-                        style.applyVoiceControl(overlay, base, glyph, button.isPressed(), attention);
+                        boolean pressed = button.isPressed()
+                                || (button.getId() != Target.PTT && overlay.getColor() == 0xff111111);
+                        style.applyVoiceControl(overlay, base, glyph, pressed, attention);
                     }
                 });
     }
 
-    private static void hookPttOverlayFeedback(ClassLoader loader, TeamSpeakStyle style) {
-        XposedHelpers.findAndHookMethod("t4.n", loader, "onTouch", View.class, MotionEvent.class,
+    private static void hookPttTouch(ClassLoader loader, String listener, boolean overlay, TeamSpeakStyle style) {
+        XposedHelpers.findAndHookMethod(listener, loader, "onTouch", View.class, MotionEvent.class,
                 new XC_MethodHook() {
                     @Override
+                    protected void beforeHookedMethod(MethodHookParam param) {
+                        MotionEvent event = (MotionEvent) param.args[1];
+                        if (event.getActionMasked() != MotionEvent.ACTION_CANCEL) {
+                            return;
+                        }
+                        if (overlay) {
+                            Object controller = XposedHelpers.getObjectField(param.thisObject, "A");
+                            if (!XposedHelpers.getBooleanField(controller, "f")
+                                    && !XposedHelpers.getBooleanField(controller, "e")) {
+                                return;
+                            }
+                        }
+                        // The stock listener releases transmission and ends a drag on ACTION_UP.
+                        MotionEvent release = MotionEvent.obtain(event);
+                        release.setAction(MotionEvent.ACTION_UP);
+                        param.setObjectExtra(PTT_CANCEL_EVENT, event);
+                        param.args[1] = release;
+                    }
+
+                    @Override
                     protected void afterHookedMethod(MethodHookParam param) {
-                        int action = ((MotionEvent) param.args[1]).getActionMasked();
+                        MotionEvent event = (MotionEvent) param.args[1];
+                        int action = event.getActionMasked();
+                        MotionEvent cancel = (MotionEvent) param.getObjectExtra(PTT_CANCEL_EVENT);
+                        if (cancel != null) {
+                            param.args[1] = cancel;
+                            event.recycle();
+                        }
+                        if (!overlay || param.hasThrowable()) {
+                            return;
+                        }
                         if (action != MotionEvent.ACTION_DOWN
                                 && action != MotionEvent.ACTION_UP
                                 && action != MotionEvent.ACTION_CANCEL) {
@@ -341,13 +374,12 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
                         ImageView button = (ImageView) param.args[0];
                         if (button.getDrawable() instanceof PttButton.Overlay) {
                             Object controller = XposedHelpers.getObjectField(param.thisObject, "A");
-                            boolean active = action != MotionEvent.ACTION_CANCEL
-                                    && XposedHelpers.getBooleanField(controller, "f");
-                            PttButton.Overlay overlay = (PttButton.Overlay) button.getDrawable();
-                            boolean changed = overlay.setActive(active);
+                            boolean active = XposedHelpers.getBooleanField(controller, "f");
+                            PttButton.Overlay drawable = (PttButton.Overlay) button.getDrawable();
+                            boolean changed = drawable.setActive(active);
                             Drawable bg = button.getBackground();
                             if (bg != null) {
-                                bg.setAlpha(overlay.effectiveAlpha());
+                                bg.setAlpha(drawable.effectiveAlpha());
                             }
                             if (changed && style.pttSettings().hapticFeedback) {
                                 TeamSpeakStyle.performPttHaptic(button, active);

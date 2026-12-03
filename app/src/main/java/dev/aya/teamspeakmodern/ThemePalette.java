@@ -10,6 +10,7 @@ import android.graphics.PorterDuffColorFilter;
 import android.os.Build;
 
 final class ThemePalette {
+    private static final float ACCENT_TEXT_CONTRAST = 4.5f;
     final boolean light;
     final boolean oled;
     final boolean oledBorders;
@@ -49,8 +50,8 @@ final class ThemePalette {
         dialogOutline = mix(dialog, outline, oled ? 0.55f : 0.45f);
         divider = oled ? mix(Color.BLACK, outline, 0.48f)
                 : mix(this.surface, outline, light ? 0.35f : 0.30f);
-        control = mix(this.card, accent, light ? 0.12f : 0.17f);
-        outgoing = mix(this.card, accent, light ? 0.14f : 0.22f);
+        control = controlColor(this.card, accent, light);
+        outgoing = outgoingColor(this.card, accent, light);
         ripple = ColorStateList.valueOf((text & 0x00ffffff) | (light ? 0x20000000 : 0x30000000));
         controlFilter = new PorterDuffColorFilter(control, PorterDuff.Mode.SRC_IN);
         pressedFilter = new PorterDuffColorFilter(mix(this.card, accent, light ? 0.27f : 0.30f),
@@ -227,16 +228,16 @@ final class ThemePalette {
         }
 
         if (customAccent != 0) {
-            int reference = mode == Appearance.Mode.OLED
-                    ? mix(Color.BLACK, card, 0.48f) : (light ? surface : card);
-            accent = ensureContrast(customAccent, reference, light);
+            boolean oled = mode == Appearance.Mode.OLED;
+            int accentCard = oled ? mix(Color.BLACK, card, 0.48f) : card;
+            accent = ensureContrast(customAccent, oled ? Color.BLACK : surface, accentCard, light);
         }
         return new ThemePalette(mode, radius, oledBorders,
                 background, surface, card, text, secondary, accent, outline);
     }
 
-    static int ensureContrast(int accent, int referenceSurface, boolean light) {
-        if (contrastRatio(accent, referenceSurface) >= 4.5f) {
+    private static int ensureContrast(int accent, int surface, int card, boolean light) {
+        if (accentHasContrast(accent, surface, card, light)) {
             return accent;
         }
         int target = light ? 0xff0d0d0d : 0xfff8f8f8;
@@ -246,7 +247,7 @@ final class ThemePalette {
         for (int i = 0; i < 10; i++) {
             float mid = (low + high) * 0.5f;
             int candidate = mix(accent, target, mid);
-            if (contrastRatio(candidate, referenceSurface) >= 4.5f) {
+            if (accentHasContrast(candidate, surface, card, light)) {
                 best = candidate;
                 high = mid;
             } else {
@@ -254,6 +255,21 @@ final class ThemePalette {
             }
         }
         return best;
+    }
+
+    private static boolean accentHasContrast(int accent, int surface, int card, boolean light) {
+        return contrastRatio(accent, surface) >= ACCENT_TEXT_CONTRAST
+                && contrastRatio(accent, card) >= ACCENT_TEXT_CONTRAST
+                && contrastRatio(accent, controlColor(card, accent, light)) >= ACCENT_TEXT_CONTRAST
+                && contrastRatio(accent, outgoingColor(card, accent, light)) >= ACCENT_TEXT_CONTRAST;
+    }
+
+    private static int controlColor(int card, int accent, boolean light) {
+        return mix(card, accent, light ? 0.12f : 0.17f);
+    }
+
+    private static int outgoingColor(int card, int accent, boolean light) {
+        return mix(card, accent, light ? 0.14f : 0.22f);
     }
 
     static float contrastRatio(int colorA, int colorB) {

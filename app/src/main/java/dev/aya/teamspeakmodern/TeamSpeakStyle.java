@@ -410,8 +410,7 @@ final class TeamSpeakStyle {
 
     void applyVoiceControl(Paint overlay, Paint base, Paint glyph, boolean pressed, boolean attention) {
         // Keep the app's original halo for controls that are drawing attention.
-        overlay.setColorFilter(pressed || overlay.getColor() == 0xff111111
-                ? palette.pressedFilter : palette.controlFilter);
+        overlay.setColorFilter(pressed ? palette.pressedFilter : palette.controlFilter);
         overlay.clearShadowLayer();
         glyph.setColorFilter(palette.glyphFilter);
         if (!attention) {

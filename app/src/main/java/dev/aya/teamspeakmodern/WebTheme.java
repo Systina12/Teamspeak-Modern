@@ -84,21 +84,19 @@ final class WebTheme {
         for (Map.Entry<WebView, TrackedPage> entry : TRACKED.entrySet()) {
             WebView view = entry.getKey();
             TrackedPage page = entry.getValue();
-            if (view == null || page == null) {
+            if (view == null || page == null || !view.isAttachedToWindow()) {
                 continue;
             }
-            final String css = buildCss(palette, page.channelDescription);
-            final String script = buildUpdateScript(css);
-            final String updatedHtml = themedHtml(page.rawHtml, palette, page.channelDescription);
             view.post(() -> {
-                if (!view.isAttachedToWindow()) {
+                if (!view.isAttachedToWindow() || TRACKED.get(view) != page) {
                     return;
                 }
                 try {
                     if (view.getSettings().getJavaScriptEnabled()) {
-                        view.evaluateJavascript(script, null);
+                        view.evaluateJavascript(buildUpdateScript(buildCss(palette, page.channelDescription)), null);
                     } else {
-                        view.loadDataWithBaseURL(page.baseUrl, updatedHtml,
+                        view.loadDataWithBaseURL(page.baseUrl,
+                                themedHtml(page.rawHtml, palette, page.channelDescription),
                                 "text/html", "UTF-8", page.historyUrl);
                     }
                 } catch (Throwable ignored) {

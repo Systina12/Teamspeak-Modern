@@ -55,6 +55,7 @@ final class PttButton {
         if (size <= 0 || palette == null) {
             return;
         }
+        int opacityLayer = alpha < 255 ? canvas.saveLayerAlpha(0, 0, width, height, alpha) : 0;
         float x = width * 0.5f;
         float y = height * 0.5f;
         boolean pill = style == Style.TEXT;
@@ -66,7 +67,7 @@ final class PttButton {
 
         if (active) {
             float haloPad = size * 0.08f;
-            color(palette.accent, Math.round(alpha * 0.26f));
+            color(palette.accent, 66);
             canvas.drawRoundRect(
                     x - halfWidth - haloPad, y - halfHeight - haloPad,
                     x + halfWidth + haloPad, y + halfHeight + haloPad,
@@ -85,25 +86,23 @@ final class PttButton {
 
         if (ring) {
             int ringBg = active ? palette.accent : palette.surface;
-            int ringAlpha = active ? alpha : Math.round(alpha * 0.42f);
+            int ringAlpha = active ? 255 : 107;
             color(ringBg, ringAlpha);
             canvas.drawRoundRect(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight,
                     cornerRadius, cornerRadius, paint);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(Math.max(2f, size * 0.055f));
-            paint.setColor(active ? palette.accent : palette.accent);
-            paint.setAlpha(alpha);
+            paint.setColor(palette.accent);
             canvas.drawRoundRect(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight,
                     cornerRadius, cornerRadius, paint);
         } else {
-            color(fill, alpha);
+            color(fill, 255);
             canvas.drawRoundRect(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight,
                     cornerRadius, cornerRadius, paint);
             if (!active) {
                 paint.setStyle(Paint.Style.STROKE);
                 paint.setStrokeWidth(Math.max(1.5f, size * 0.025f));
                 paint.setColor(palette.dialogOutline);
-                paint.setAlpha(alpha);
                 canvas.drawRoundRect(x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight,
                         cornerRadius, cornerRadius, paint);
             }
@@ -111,23 +110,23 @@ final class PttButton {
 
         if (style == Style.CURRENT && currentIcon != null) {
             int iconHalf = Math.round(Math.min(width, height) * 0.25f);
-            int previousAlpha = currentIcon.getAlpha();
-            currentIcon.setAlpha(alpha);
             currentIcon.setBounds(Math.round(x) - iconHalf, Math.round(y) - iconHalf,
                     Math.round(x) + iconHalf, Math.round(y) + iconHalf);
             currentIcon.draw(canvas);
-            currentIcon.setAlpha(previousAlpha);
         } else if (pill) {
-            color(foreground, alpha);
+            color(foreground, 255);
             paint.setTextSize(size * 0.31f);
             canvas.drawText("PTT", x, y - (paint.ascent() + paint.descent()) * 0.5f, paint);
         } else {
-            microphone(canvas, x, y, size, foreground, alpha);
+            microphone(canvas, x, y, size, foreground);
+        }
+        if (opacityLayer != 0) {
+            canvas.restoreToCount(opacityLayer);
         }
     }
 
-    private void microphone(Canvas canvas, float x, float y, float size, int foreground, int alpha) {
-        color(foreground, alpha);
+    private void microphone(Canvas canvas, float x, float y, float size, int foreground) {
+        color(foreground, 255);
         float capsule = size * 0.085f;
         canvas.drawRoundRect(x - capsule, y - size * 0.24f, x + capsule, y + size * 0.07f,
                 capsule, capsule, paint);
@@ -184,13 +183,7 @@ final class PttButton {
         }
 
         int effectiveAlpha() {
-            if (active) {
-                return 255;
-            }
-            if (idleOpacity < PttSettings.DEFAULT_OPACITY) {
-                return Math.max(1, Math.round(255f * (idleOpacity / 100f)));
-            }
-            return alpha;
+            return active ? alpha : Math.round(alpha * (idleOpacity / 100f));
         }
 
         @Override
