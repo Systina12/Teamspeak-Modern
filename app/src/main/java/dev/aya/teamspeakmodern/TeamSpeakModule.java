@@ -33,7 +33,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage {
-    static final String VERSION_NAME = "0.5.0";
+    static final String VERSION_NAME = "0.6.0";
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam pkg) {
