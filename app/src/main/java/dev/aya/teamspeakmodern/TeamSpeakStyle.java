@@ -27,7 +27,9 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
+import java.util.Collections;
 import java.util.Map;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 import de.robv.android.xposed.XposedHelpers;
@@ -43,7 +45,7 @@ final class TeamSpeakStyle {
     private final Map<View, Integer> boundBackgrounds = new WeakHashMap<>();
     private final Map<TextView, Integer> clientDefaults = new WeakHashMap<>();
     private final Map<SettingsDialog.Entry, Boolean> entries = new WeakHashMap<>();
-    private final Map<View, Boolean> pttPressedStates = new WeakHashMap<>();
+    private final Set<View> pressedPttButtons = Collections.newSetFromMap(new WeakHashMap<>());
     private WeakReference<SettingsDialog> dialog = new WeakReference<>(null);
     private WeakReference<Window> window = new WeakReference<>(null);
     private Appearance appearance;
@@ -418,9 +420,17 @@ final class TeamSpeakStyle {
         }
     }
 
-    void handlePttPressState(View button, boolean pressed) {
-        Boolean previous = pttPressedStates.put(button, pressed);
-        if (pttSettings.hapticFeedback && previous != null && previous != pressed) {
+    boolean isPttPressed(View button) {
+        return pressedPttButtons.contains(button);
+    }
+
+    void setPttPressed(View button, boolean pressed) {
+        boolean changed = pressed ? pressedPttButtons.add(button) : pressedPttButtons.remove(button);
+        if (!changed) {
+            return;
+        }
+        button.invalidate();
+        if (pttSettings.hapticFeedback) {
             performPttHaptic(button, pressed);
         }
     }
@@ -433,12 +443,12 @@ final class TeamSpeakStyle {
         }
     }
 
-    boolean drawConfiguredPtt(View button, Canvas canvas) {
+    boolean drawConfiguredPtt(View button, Canvas canvas, boolean pressed) {
         if (pttSettings.style == PttButton.Style.CURRENT) {
             return false;
         }
         pttButton.draw(canvas, button.getWidth(), button.getHeight(), pttSettings.style,
-                palette, button.isPressed(), 255, null);
+                palette, pressed, 255, null);
         return true;
     }
 

@@ -33,7 +33,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage {
-    static final String VERSION_NAME = "0.6.1";
+    static final String VERSION_NAME = "0.6.2";
     private static final String PTT_CANCEL_EVENT = "teamspeakModernPttCancelEvent";
 
     @Override
@@ -314,18 +314,18 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
                     protected void beforeHookedMethod(MethodHookParam param) {
                         View button = (View) param.thisObject;
                         boolean attention = XposedHelpers.getBooleanField(button, "x");
-                        if (button.getId() == Target.PTT) {
-                            style.handlePttPressState(button, button.isPressed());
-                            if (!attention && style.drawConfiguredPtt(button, (Canvas) param.args[0])) {
-                                param.setResult(null);
-                                return;
-                            }
+                        boolean ptt = button.getId() == Target.PTT;
+                        boolean pttPressed = ptt && style.isPttPressed(button);
+                        if (ptt && !attention
+                                && style.drawConfiguredPtt(button, (Canvas) param.args[0], pttPressed)) {
+                            param.setResult(null);
+                            return;
                         }
                         Paint overlay = (Paint) XposedHelpers.getObjectField(button, "r");
                         Paint base = (Paint) XposedHelpers.getObjectField(button, "w");
                         Paint glyph = (Paint) XposedHelpers.getObjectField(button, "s");
-                        boolean pressed = button.isPressed()
-                                || (button.getId() != Target.PTT && overlay.getColor() == 0xff111111);
+                        boolean pressed = ptt ? pttPressed
+                                : (button.isPressed() || overlay.getColor() == 0xff111111);
                         style.applyVoiceControl(overlay, base, glyph, pressed, attention);
                     }
                 });
@@ -363,7 +363,7 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
                             param.args[1] = cancel;
                             event.recycle();
                         }
-                        if (!overlay || param.hasThrowable()) {
+                        if (param.hasThrowable()) {
                             return;
                         }
                         if (action != MotionEvent.ACTION_DOWN
@@ -371,7 +371,14 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
                                 && action != MotionEvent.ACTION_CANCEL) {
                             return;
                         }
-                        ImageView button = (ImageView) param.args[0];
+                        View view = (View) param.args[0];
+                        if (!overlay) {
+                            if (view.getId() == Target.PTT) {
+                                style.setPttPressed(view, action == MotionEvent.ACTION_DOWN);
+                            }
+                            return;
+                        }
+                        ImageView button = (ImageView) view;
                         if (button.getDrawable() instanceof PttButton.Overlay) {
                             Object controller = XposedHelpers.getObjectField(param.thisObject, "A");
                             boolean active = XposedHelpers.getBooleanField(controller, "f");
