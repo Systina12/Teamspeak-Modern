@@ -10,6 +10,16 @@ An LSPosed module that modernizes the TeamSpeak Android app with OLED dark mode,
 - Apply the theme to bookmarks, the channel tree, chat, settings, menus, dialogs, and built-in pages. Change themes from **TeamSpeak → Settings → Appearance**.
 - Open **TeamSpeak → Settings → PTT and button sizes** for the PTT style and two independent size controls.
 
+## Screenshots
+
+Android 15 test renders with sample data. The module uses Material 3 Dark (non-OLED) and the Minimal ring PTT style.
+
+| Screen | Original TeamSpeak | TeamSpeak Modern |
+| --- | --- | --- |
+| Settings | <img src="screenshots/settings-original.webp" width="220" alt="Original TeamSpeak settings"> | <img src="screenshots/settings-material3.webp" width="220" alt="TeamSpeak Modern settings"> |
+| Audio sample rate | <img src="screenshots/audio-sample-rate-original.webp" width="220" alt="Original TeamSpeak audio sample rate"> | <img src="screenshots/audio-sample-rate-material3.webp" width="220" alt="TeamSpeak Modern audio sample rate"> |
+| Channel view | <img src="screenshots/channel-original.webp" width="220" alt="Original TeamSpeak channel view"> | <img src="screenshots/channel-material3.webp" width="220" alt="TeamSpeak Modern channel view"> |
+
 ## Build
 
 Install JDK 17 or 21, Android SDK Platform 35, and Android SDK Build Tools 35.0.0. Point `ANDROID_HOME` at your SDK, or open the project in Android Studio to configure it there.
