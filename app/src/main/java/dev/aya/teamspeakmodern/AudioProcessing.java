@@ -3,17 +3,18 @@ package dev.aya.teamspeakmodern;
 import android.content.SharedPreferences;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 
 final class AudioProcessing {
-    private static final String ECHO = "echo_canceling";
+    private static final String CUSTOM_DEVICE = "AndroidLegacy";
+    private static final String ECHO = "software_echo_cancellation";
     private static final String NOISE = "denoiser_level";
+    private static final String WEBRTC_ECHO = "webrtc_echo";
+    private static final String WEBRTC_NOISE = "webrtc_noise";
 
     enum NoiseLevel {
         OFF(-1, "Off", "关闭"),
@@ -39,7 +40,9 @@ final class AudioProcessing {
 
     private final SharedPreferences prefs;
     private final Map<Long, Object> captureDevices = new HashMap<>();
-    private final Set<Long> playbackDevices = new HashSet<>();
+    private final SoftwareEcho echo = new SoftwareEcho();
+    private final WebRtcAudio webrtc = new WebRtcAudio();
+    private boolean measuringWebRtc;
 
     AudioProcessing(SharedPreferences prefs) {
         this.prefs = prefs;
@@ -47,6 +50,38 @@ final class AudioProcessing {
 
     boolean echoCancellation() {
         return prefs.getBoolean(ECHO, false);
+    }
+
+    boolean echoCancellationAvailable() {
+        return SoftwareEcho.isAvailable() || WebRtcAudio.isAvailable();
+    }
+
+    boolean useWebRtcEcho() {
+        return WebRtcAudio.isAvailable()
+                && (prefs.getBoolean(WEBRTC_ECHO, false) || !SoftwareEcho.isAvailable());
+    }
+
+    boolean useWebRtcNoise() {
+        return WebRtcAudio.isAvailable() && prefs.getBoolean(WEBRTC_NOISE, false);
+    }
+
+    synchronized void setWebRtcEcho(boolean selected) {
+        prefs.edit().putBoolean(WEBRTC_ECHO, selected).apply();
+        updateEngines();
+    }
+
+    synchronized void setWebRtcNoise(boolean selected) {
+        prefs.edit().putBoolean(WEBRTC_NOISE, selected).apply();
+        updateEngines();
+    }
+
+    synchronized boolean startEchoMeasurement() {
+        measuringWebRtc = webrtc.hasEcho();
+        return measuringWebRtc ? webrtc.startMeasurement() : echo.startMeasurement();
+    }
+
+    synchronized long[] finishEchoMeasurement() {
+        return measuringWebRtc ? webrtc.finishMeasurement() : echo.finishMeasurement();
     }
 
     NoiseLevel noiseLevel() {
@@ -61,18 +96,22 @@ final class AudioProcessing {
 
     synchronized void setEchoCancellation(boolean enabled) {
         prefs.edit().putBoolean(ECHO, enabled).apply();
-        for (long connection : playbackDevices) {
-            Object jni = captureDevices.get(connection);
-            if (jni != null) {
-                configure(jni, connection, ECHO, Boolean.toString(enabled));
-            }
-        }
+        updateEngines();
     }
 
     synchronized void setNoiseLevel(NoiseLevel level) {
         prefs.edit().putInt(NOISE, level.nativeLevel).apply();
+        updateEngines();
+    }
+
+    private void updateEngines() {
+        boolean echoEnabled = echoCancellation();
+        NoiseLevel level = noiseLevel();
+        webrtc.configure(echoEnabled && useWebRtcEcho(), useWebRtcNoise() ? level.nativeLevel : -1);
+        echo.setEnabled(echoEnabled && !webrtc.hasEcho());
+        NoiseLevel nativeNoise = webrtc.hasNoise() ? NoiseLevel.OFF : level;
         for (Map.Entry<Long, Object> capture : captureDevices.entrySet()) {
-            configureNoise(capture.getValue(), capture.getKey(), level);
+            configureNoise(capture.getValue(), capture.getKey(), nativeNoise);
         }
     }
 
@@ -88,40 +127,76 @@ final class AudioProcessing {
         };
         XposedHelpers.findAndHookMethod(jni, "ts3client_openCaptureDevice",
                 long.class, String.class, String.class, deviceChanged);
-        XposedHelpers.findAndHookMethod(jni, "ts3client_openPlaybackDevice",
-                long.class, String.class, String.class, deviceChanged);
         XposedHelpers.findAndHookMethod(jni, "ts3client_closeCaptureDevice", long.class, deviceChanged);
-        XposedHelpers.findAndHookMethod(jni, "ts3client_closePlaybackDevice", long.class, deviceChanged);
         XposedHelpers.findAndHookMethod(jni, "ts3client_destroyServerConnectionHandler",
                 long.class, deviceChanged);
+
+        XposedHelpers.findAndHookMethod(jni, "ts3client_registerCustomDevice",
+                String.class, String.class, int.class, int.class, int.class, int.class,
+                new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        if (CUSTOM_DEVICE.equals(param.args[0]) && Integer.valueOf(0).equals(param.getResult())) {
+                            openEcho((int) param.args[2], (int) param.args[4]);
+                        }
+                    }
+                });
+        XposedHelpers.findAndHookMethod(jni, "ts3client_unregisterCustomDevice", String.class,
+                new XC_MethodHook() {
+                    @Override
+                    protected void afterHookedMethod(MethodHookParam param) {
+                        if (CUSTOM_DEVICE.equals(param.args[0]) && Integer.valueOf(0).equals(param.getResult())) {
+                            closeEcho();
+                        }
+                    }
+                });
+        // The AndroidLegacy playback loop writes this PCM to AudioTrack immediately.
+        XposedHelpers.findAndHookMethod(jni, "requestAudioData", String.class, new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                if (CUSTOM_DEVICE.equals(param.args[0]) && !param.hasThrowable()) {
+                    render((short[]) param.getResult());
+                }
+            }
+        });
+        XposedHelpers.findAndHookMethod(jni, "ts3client_processCustomCaptureData",
+                String.class, short[].class, int.class, new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) {
+                        if (CUSTOM_DEVICE.equals(param.args[0])) {
+                            capture((short[]) param.args[1], (int) param.args[2]);
+                        }
+                    }
+                });
+    }
+
+    private synchronized void openEcho(int captureRate, int renderRate) {
+        echo.open(captureRate, renderRate, false);
+        webrtc.open(captureRate, renderRate);
+        updateEngines();
+    }
+
+    private synchronized void closeEcho() {
+        webrtc.close();
+        echo.close();
+    }
+
+    private synchronized void render(short[] pcm) {
+        echo.render(pcm);
+        webrtc.render(pcm);
+    }
+
+    private synchronized void capture(short[] pcm, int count) {
+        echo.capture(pcm, count);
+        webrtc.capture(pcm, count);
     }
 
     private synchronized void onDeviceChanged(String operation, long connection, Object jni) {
-        switch (operation) {
-            case "ts3client_openCaptureDevice":
-                captureDevices.put(connection, jni);
-                configureNoise(jni, connection, noiseLevel());
-                if (playbackDevices.contains(connection)) {
-                    configure(jni, connection, ECHO, Boolean.toString(echoCancellation()));
-                }
-                break;
-            case "ts3client_openPlaybackDevice":
-                playbackDevices.add(connection);
-                // Echo cancellation needs both the capture device and its playback reference.
-                if (captureDevices.containsKey(connection)) {
-                    configure(jni, connection, ECHO, Boolean.toString(echoCancellation()));
-                }
-                break;
-            case "ts3client_closeCaptureDevice":
-                captureDevices.remove(connection);
-                break;
-            case "ts3client_closePlaybackDevice":
-                playbackDevices.remove(connection);
-                break;
-            case "ts3client_destroyServerConnectionHandler":
-                captureDevices.remove(connection);
-                playbackDevices.remove(connection);
-                break;
+        if (operation.equals("ts3client_openCaptureDevice")) {
+            captureDevices.put(connection, jni);
+            configureNoise(jni, connection, webrtc.hasNoise() ? NoiseLevel.OFF : noiseLevel());
+        } else {
+            captureDevices.remove(connection);
         }
     }
 

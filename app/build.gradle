@@ -2,22 +2,61 @@ plugins {
     id 'com.android.application'
 }
 
+def webrtcLibraries = layout.buildDirectory.dir('webrtcJniLibs')
+def webrtcBuildCache = providers.gradleProperty('webrtcBuildCache')
+        .orElse(layout.buildDirectory.dir('webrtc').map { it.asFile.absolutePath })
+
 android {
     namespace 'dev.aya.teamspeakmodern'
     compileSdk 35
+    ndkVersion '28.2.13676358'
 
     defaultConfig {
         applicationId 'dev.aya.teamspeakmodern'
         minSdk 24
         targetSdk 35
-        versionCode 10
-        versionName '0.7.0'
+        versionCode 14
+        versionName '0.7.4'
+
+        ndk {
+            abiFilters 'arm64-v8a', 'x86_64'
+        }
     }
+
+    externalNativeBuild {
+        ndkBuild {
+            path file('src/main/jni/Android.mk')
+        }
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+
+    sourceSets.main.jniLibs.srcDir webrtcLibraries
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+}
+
+def buildWebrtc = tasks.register('buildWebrtc', Exec) {
+    def builder = rootProject.file('tools/build-webrtc.py')
+    def addon = file('src/main/webrtc')
+    inputs.file builder
+    inputs.dir addon
+    inputs.property('ndkVersion', android.ndkVersion)
+    outputs.dir webrtcLibraries
+    doFirst {
+        commandLine 'python3', builder, android.ndkDirectory, webrtcBuildCache.get(),
+                webrtcLibraries.get().asFile, addon
+    }
+}
+tasks.named('preBuild') {
+    dependsOn buildWebrtc
 }
 
 dependencies {

@@ -33,7 +33,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage {
-    static final String VERSION_NAME = "0.7.0";
+    static final String VERSION_NAME = "0.7.4";
     private static final String PTT_CANCEL_EVENT = "teamspeakModernPttCancelEvent";
 
     @Override
