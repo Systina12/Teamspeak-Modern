@@ -39,6 +39,7 @@ final class TeamSpeakStyle {
 
     private final Context context;
     private final SharedPreferences preferences;
+    private final AudioProcessing audioProcessing;
     private final PttButton pttButton = new PttButton();
     private final PttLayout pttLayout = new PttLayout();
     private final Map<View, Integer> layouts = new WeakHashMap<>();
@@ -56,6 +57,7 @@ final class TeamSpeakStyle {
     TeamSpeakStyle(Context context) {
         this.context = context;
         preferences = context.getSharedPreferences(Appearance.PREFERENCES, Context.MODE_PRIVATE);
+        audioProcessing = new AudioProcessing(preferences);
         appearance = Appearance.from(preferences);
         pttSettings = PttSettings.from(preferences);
         palette = makePalette();
@@ -63,6 +65,10 @@ final class TeamSpeakStyle {
 
     Appearance appearance() {
         return appearance;
+    }
+
+    AudioProcessing audioProcessing() {
+        return audioProcessing;
     }
 
     PttSettings pttSettings() {

@@ -33,7 +33,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage {
-    static final String VERSION_NAME = "0.6.2";
+    static final String VERSION_NAME = "0.7.0";
     private static final String PTT_CANCEL_EVENT = "teamspeakModernPttCancelEvent";
 
     @Override
@@ -134,6 +134,7 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
         hookVoiceControls(loader, style);
         hookPttTouch(loader, Target.PACKAGE + ".p0", false, style);
         hookPttTouch(loader, "t4.n", true, style);
+        style.audioProcessing().install(loader);
     }
 
     private static void hookSettings(ClassLoader loader, TeamSpeakStyle style) {
@@ -151,9 +152,14 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
                         zh ? "PTT 与按钮大小" : "PTT and button sizes",
                         () -> PttSettingsDialog.summary(context, style.pttSettings()),
                         () -> new PttSettingsDialog(context, style).show());
+                SettingsDialog.Entry audio = new SettingsDialog.Entry(context,
+                        zh ? "音频处理" : "Audio processing",
+                        () -> zh ? "回声消除与麦克风降噪" : "Echo cancellation and microphone noise suppression",
+                        () -> new AudioProcessingDialog(context, style).show());
 
                 addSettingsEntry(list, style, appearance, 0, 12, 4);
-                addSettingsEntry(list, style, ptt, 1, 4, 12);
+                addSettingsEntry(list, style, ptt, 1, 4, 4);
+                addSettingsEntry(list, style, audio, 2, 4, 12);
             }
         });
     }
