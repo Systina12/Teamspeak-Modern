@@ -6,9 +6,19 @@ TeamSpeak Android 版的 LSPosed 现代化外观模块，提供 OLED 纯黑模�
 
 ## 功能
 
-- 支持亮色、深色、OLED 纯黑，也可以跟随系统深色模式。三种模式均可搭配 Material 3、TeamSpeak 蓝和石墨主题。Android 12 及以上的 Material 3 主题使用系统动态色。
-- 主题覆盖书签、频道树、聊天、设置、菜单、弹窗和内置页面。在 **TeamSpeak → 设置 → 界面外观** 中切换。
-- 在 **TeamSpeak → 设置 → PTT 与按钮大小** 中切换 PTT 样式，并独立调整两组按钮的大小。
+- 支持 **Light**、**Dark** 和 **OLED** 模式，也可以开启 **Follow system dark mode**。三种模式均可搭配 **Material 3**、**TeamSpeak Blue**、**Graphite** 等主题。Android 12 及以上的 Material 3 主题使用系统动态色。
+- 主题覆盖书签、频道树、聊天、设置、菜单、弹窗和内置页面。在 TeamSpeak 的 **Settings** → **Appearance** 中切换。
+- 在 TeamSpeak 的 **Settings** → **PTT and button sizes** 中切换 PTT 样式，并独立调整 **Bottom bar button size** 和 **Floating PTT size**。
+
+## 截图对比
+
+截图由 Android 15 测试环境使用示例数据渲染。模块版使用 **Material 3**、**Dark**（非 OLED）和 **Minimal ring** PTT 样式。
+
+| 界面 | 原版 TeamSpeak | TeamSpeak Modern |
+| --- | --- | --- |
+| 设置页 | <img src="screenshots/settings-original.webp" width="220" alt="原版设置页"> | <img src="screenshots/settings-material3.webp" width="220" alt="模块版设置页"> |
+| 音频采样率弹窗 | <img src="screenshots/audio-sample-rate-original.webp" width="220" alt="原版音频采样率弹窗"> | <img src="screenshots/audio-sample-rate-material3.webp" width="220" alt="模块版音频采样率弹窗"> |
+| 频道页 | <img src="screenshots/channel-original.webp" width="220" alt="原版频道页"> | <img src="screenshots/channel-material3.webp" width="220" alt="模块版频道页"> |
 
 ## 构建
 
@@ -31,4 +41,4 @@ TeamSpeak Android 版的 LSPosed 现代化外观模块，提供 OLED 纯黑模�
 
 1. 在装有 LSPosed 的设备上安装模块 APK。
 2. 在 LSPosed 管理器中启用 **TeamSpeak Modern**，作用域勾选 **TeamSpeak**。
-3. 强行停止并重开 TeamSpeak。在设置中找到 **界面外观** 和 **PTT 与按钮大小**。
+3. 强行停止并重开 TeamSpeak。在 **Settings** 中找到 **Appearance** 和 **PTT and button sizes**。
