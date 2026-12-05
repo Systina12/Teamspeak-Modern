@@ -9,6 +9,7 @@ An LSPosed module that modernizes the TeamSpeak Android app with OLED dark mode,
 - Choose Light, Dark, or OLED Black, or follow the system's dark mode. Pair any mode with Material 3, TeamSpeak Blue, or Graphite. Material 3 uses Android's dynamic colors on Android 12 and later.
 - Apply the theme to bookmarks, the channel tree, chat, settings, menus, dialogs, and built-in pages. Change themes from **TeamSpeak → Settings → Appearance**.
 - Open **TeamSpeak → Settings → PTT and button sizes** for the PTT style and two independent size controls.
+- In **Settings** → **Audio processing**, choose **SpeexDSP** or **WebRTC AEC3** for echo cancellation. Independently choose **TeamSpeak** or **WebRTC** for noise suppression, with four strength levels and an **Off** option.
 
 ## Screenshots
 
@@ -18,6 +19,7 @@ Android 15 test renders with sample data. The module uses Material 3 Dark (non-O
 | --- | --- | --- |
 | Settings | <img src="screenshots/settings-original.webp" width="220" alt="Original TeamSpeak settings"> | <img src="screenshots/settings-material3.webp" width="220" alt="TeamSpeak Modern settings"> |
 | Audio sample rate | <img src="screenshots/audio-sample-rate-original.webp" width="220" alt="Original TeamSpeak audio sample rate"> | <img src="screenshots/audio-sample-rate-material3.webp" width="220" alt="TeamSpeak Modern audio sample rate"> |
+| Audio processing | None | <img src="screenshots/audio-processing-material3.webp" width="220" alt="TeamSpeak Modern audio processing settings"> |
 | Channel view | <img src="screenshots/channel-original.webp" width="220" alt="Original TeamSpeak channel view"> | <img src="screenshots/channel-material3.webp" width="220" alt="TeamSpeak Modern channel view"> |
 
 ## Build

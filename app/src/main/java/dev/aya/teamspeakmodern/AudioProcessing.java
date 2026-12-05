@@ -42,7 +42,6 @@ final class AudioProcessing {
     private final Map<Long, Object> captureDevices = new HashMap<>();
     private final SoftwareEcho echo = new SoftwareEcho();
     private final WebRtcAudio webrtc = new WebRtcAudio();
-    private boolean measuringWebRtc;
 
     AudioProcessing(SharedPreferences prefs) {
         this.prefs = prefs;
@@ -73,15 +72,6 @@ final class AudioProcessing {
     synchronized void setWebRtcNoise(boolean selected) {
         prefs.edit().putBoolean(WEBRTC_NOISE, selected).apply();
         updateEngines();
-    }
-
-    synchronized boolean startEchoMeasurement() {
-        measuringWebRtc = webrtc.hasEcho();
-        return measuringWebRtc ? webrtc.startMeasurement() : echo.startMeasurement();
-    }
-
-    synchronized long[] finishEchoMeasurement() {
-        return measuringWebRtc ? webrtc.finishMeasurement() : echo.finishMeasurement();
     }
 
     NoiseLevel noiseLevel() {

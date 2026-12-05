@@ -30,16 +30,12 @@ struct Echo {
     int64_t next_capture;
     int64_t last_render_signal;
     int64_t next_delay_check;
-    int delay_samples;
     int reference_offset;
     int capture_history_count;
     int window_size;
     int delay_stride;
     int delay_bins;
     float previous_suppression;
-    bool previous_had_reference;
-    bool measuring;
-    EchoMeasurement measurement;
     ReferenceSample *history;
     int16_t *capture_history;
     float *delay_reference;
@@ -47,7 +43,6 @@ struct Echo {
     int16_t *reference_frame;
     int16_t *output_frame;
     int16_t *previous_filtered;
-    int16_t *previous_capture;
 };
 
 static int64_t sample_time(int64_t ns, int rate) {
@@ -80,10 +75,9 @@ Echo *echo_create(int capture_rate, int render_rate) {
     echo->reference_frame = calloc(echo->frame, sizeof(int16_t));
     echo->output_frame = calloc(echo->frame, sizeof(int16_t));
     echo->previous_filtered = calloc(echo->frame, sizeof(int16_t));
-    echo->previous_capture = calloc(echo->frame, sizeof(int16_t));
     if (!echo->filter || !echo->suppressor || !echo->history || !echo->capture_history
             || !echo->delay_reference || !echo->resampled || !echo->reference_frame
-            || !echo->output_frame || !echo->previous_filtered || !echo->previous_capture
+            || !echo->output_frame || !echo->previous_filtered
             || (capture_rate != render_rate && !echo->resampler)) {
         echo_destroy(echo);
         return NULL;
@@ -96,7 +90,6 @@ Echo *echo_create(int capture_rate, int render_rate) {
     speex_preprocess_ctl(echo->suppressor, SPEEX_PREPROCESS_SET_ECHO_SUPPRESS_ACTIVE,
                          &active_suppression);
     speex_preprocess_ctl(echo->suppressor, SPEEX_PREPROCESS_SET_ECHO_STATE, echo->filter);
-    echo->delay_samples = -1;
     return echo;
 }
 
@@ -112,7 +105,6 @@ void echo_destroy(Echo *echo) {
     free(echo->reference_frame);
     free(echo->output_frame);
     free(echo->previous_filtered);
-    free(echo->previous_capture);
     free(echo);
 }
 
@@ -150,7 +142,6 @@ void echo_render(Echo *echo, const int16_t *pcm, int count, int64_t time_ns) {
         count = (int)output;
     }
 
-    bool audible = false;
     for (int i = 0; i < count; i++) {
         int64_t position = start + i;
         ReferenceSample *sample = &echo->history[position % echo->history_size];
@@ -158,10 +149,8 @@ void echo_render(Echo *echo, const int16_t *pcm, int count, int64_t time_ns) {
         sample->sample = pcm[i];
         if (pcm[i]) {
             echo->last_render_signal = position + 1;
-            audible = true;
         }
     }
-    if (echo->measuring && audible) echo->measurement.playback_blocks++;
     echo->next_render = start + count;
 }
 
@@ -215,7 +204,6 @@ static void align_reference(Echo *echo, int64_t end) {
         }
     }
     if (best_delay < 0) return;
-    echo->delay_samples = best_delay;
     // Leave 60 ms for earlier reflections and ordinary timing drift.
     if (best_delay < echo->reference_offset + echo->frame * 2
             || best_delay > echo->reference_offset + echo->tail * 3 / 4) {
@@ -283,39 +271,12 @@ void echo_capture(Echo *echo, int16_t *pcm, int count, int64_t time_ns) {
         // Overlap-add emits the preceding 10 ms. Keep that delay for the dry
         // microphone as well so the sample position does not change mid-call.
         speex_preprocess_run(echo->suppressor, echo->output_frame);
-        if (echo->measuring) {
-            echo->measurement.capture_blocks++;
-            if (echo->previous_had_reference) {
-                echo->measurement.processed_blocks++;
-            }
-        }
         for (int i = 0; i < echo->frame; i++) {
             int output = echo->previous_filtered[i] + (int)(echo->previous_suppression
                     * (echo->output_frame[i] - echo->previous_filtered[i]));
-            if (echo->measuring && echo->previous_had_reference) {
-                int before = echo->previous_capture[i];
-                echo->measurement.input_energy += before * before;
-                echo->measurement.output_energy += output * output;
-            }
-            echo->previous_capture[i] = pcm[offset + i];
             pcm[offset + i] = (int16_t)output;
             echo->previous_filtered[i] = echo->reference_frame[i];
         }
         echo->previous_suppression = suppression;
-        echo->previous_had_reference = has_reference;
     }
-}
-
-void echo_start_measurement(Echo *echo) {
-    echo->measurement = (EchoMeasurement){0};
-    echo->measuring = true;
-}
-
-int echo_finish_measurement(Echo *echo, EchoMeasurement *measurement) {
-    if (!echo->measuring) return 0;
-    echo->measuring = false;
-    *measurement = echo->measurement;
-    measurement->delay_ms = echo->delay_samples < 0 ? -1
-            : echo->delay_samples * 1000 / echo->capture_rate;
-    return 1;
 }

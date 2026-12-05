@@ -57,24 +57,4 @@ JNIEXPORT void JNICALL Java_dev_aya_teamspeakmodern_WebRtcAudio_nativeCapture(
     env->SetShortArrayRegion(pcm, 0, count, session->capture.data());
 }
 
-JNIEXPORT void JNICALL Java_dev_aya_teamspeakmodern_WebRtcAudio_nativeMeasureStart(
-        JNIEnv*, jclass, jlong handle) {
-    tsm_apm_measure_start(reinterpret_cast<NativeSession*>(handle)->audio);
-}
-
-JNIEXPORT jlongArray JNICALL Java_dev_aya_teamspeakmodern_WebRtcAudio_nativeMeasureEnd(
-        JNIEnv* env, jclass, jlong handle) {
-    WebRtcMeasurement stats;
-    if (!tsm_apm_measure_end(reinterpret_cast<NativeSession*>(handle)->audio, &stats)) {
-        return nullptr;
-    }
-    jlong values[] = {
-        stats.playback_blocks, stats.capture_blocks, stats.processed_blocks,
-        stats.input_energy, stats.output_energy, stats.delay_ms
-    };
-    jlongArray result = env->NewLongArray(6);
-    if (result) env->SetLongArrayRegion(result, 0, 6, values);
-    return result;
-}
-
 }

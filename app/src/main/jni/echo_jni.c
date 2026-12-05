@@ -64,23 +64,3 @@ JNIEXPORT void JNICALL Java_dev_aya_teamspeakmodern_SoftwareEcho_nativeCapture(
     echo_capture(session->echo, session->capture, count, timestamp);
     (*env)->SetShortArrayRegion(env, pcm, 0, count, session->capture);
 }
-
-JNIEXPORT void JNICALL Java_dev_aya_teamspeakmodern_SoftwareEcho_nativeStartMeasurement(
-        JNIEnv *env, jclass cls, jlong ptr) {
-    Session *session = (Session *)(intptr_t)ptr;
-    echo_start_measurement(session->echo);
-}
-
-JNIEXPORT jlongArray JNICALL Java_dev_aya_teamspeakmodern_SoftwareEcho_nativeFinishMeasurement(
-        JNIEnv *env, jclass cls, jlong ptr) {
-    Session *session = (Session *)(intptr_t)ptr;
-    EchoMeasurement measurement;
-    if (!echo_finish_measurement(session->echo, &measurement)) return NULL;
-    jlong values[] = {
-        measurement.playback_blocks, measurement.capture_blocks, measurement.processed_blocks,
-        measurement.input_energy, measurement.output_energy, measurement.delay_ms
-    };
-    jlongArray result = (*env)->NewLongArray(env, 6);
-    if (result) (*env)->SetLongArrayRegion(env, result, 0, 6, values);
-    return result;
-}

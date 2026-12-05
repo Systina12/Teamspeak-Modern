@@ -77,18 +77,6 @@ final class WebRtcAudio {
         }
     }
 
-    boolean startMeasurement() {
-        if (!hasEcho()) {
-            return false;
-        }
-        nativeMeasureStart(session);
-        return true;
-    }
-
-    long[] finishMeasurement() {
-        return hasEcho() ? nativeMeasureEnd(session) : null;
-    }
-
     private void destroySession() {
         if (session != 0) {
             nativeDestroy(session);
@@ -103,6 +91,4 @@ final class WebRtcAudio {
     private static native void nativeNoiseLevel(long session, int level);
     private static native void nativeRender(long session, short[] pcm, long timestamp);
     private static native void nativeCapture(long session, short[] pcm, int count, long timestamp);
-    private static native void nativeMeasureStart(long session);
-    private static native long[] nativeMeasureEnd(long session);
 }

@@ -58,22 +58,8 @@ final class SoftwareEcho {
         }
     }
 
-    synchronized boolean startMeasurement() {
-        if (session == 0) {
-            return false;
-        }
-        nativeStartMeasurement(session);
-        return true;
-    }
-
-    synchronized long[] finishMeasurement() {
-        return session == 0 ? null : nativeFinishMeasurement(session);
-    }
-
     private static native long nativeCreate(int captureRate, int renderRate);
     private static native void nativeDestroy(long session);
     private static native void nativeRender(long session, short[] pcm, long timestamp);
     private static native void nativeCapture(long session, short[] pcm, int count, long timestamp);
-    private static native void nativeStartMeasurement(long session);
-    private static native long[] nativeFinishMeasurement(long session);
 }

@@ -54,9 +54,6 @@ struct WebRtcSession {
     rtc::scoped_refptr<webrtc::AudioProcessing> processor;
     int64_t next_render = -1;
     int64_t next_capture = -1;
-    int64_t last_audible_render = -1;
-    bool measuring = false;
-    WebRtcMeasurement measurement{};
 };
 
 WebRtcSession* tsm_apm_create(int capture_rate, int render_rate, bool echo, int noise_level) {
@@ -97,16 +94,10 @@ void tsm_apm_render(WebRtcSession* session, const int16_t* pcm, int count, int64
         time <= session->next_render + tsm_apm_render_capacity(session) * 3 / 2) {
         time = session->next_render;
     }
-    bool audible = false;
     for (int i = 0; i < count; ++i) {
         int64_t position = time + i;
         session->history[position % session->history.size()] = {position, pcm[i]};
-        if (pcm[i] != 0) {
-            audible = true;
-            session->last_audible_render = position;
-        }
     }
-    if (session->measuring && audible) ++session->measurement.playback_blocks;
     session->next_render = time + count;
 }
 
@@ -134,33 +125,10 @@ void tsm_apm_capture(WebRtcSession* session, int16_t* pcm, int count, int64_t ns
         int16_t* input = pcm + offset;
         int status = session->processor->ProcessStream(input, session->capture, session->capture,
                                                        session->output.data());
-        if (session->measuring) ++session->measurement.capture_blocks;
         if (status == webrtc::AudioProcessing::kNoError) {
-            if (session->measuring && session->last_audible_render >= 0 &&
-                position - session->last_audible_render < session->render.sample_rate_hz()) {
-                ++session->measurement.processed_blocks;
-                for (int i = 0; i < capture_samples; ++i) {
-                    session->measurement.input_energy += input[i] * input[i];
-                    session->measurement.output_energy += session->output[i] * session->output[i];
-                }
-            }
             std::copy_n(session->output.data(), capture_samples, input);
         }
         position += render_samples;
     }
     session->next_capture = position;
-}
-
-void tsm_apm_measure_start(WebRtcSession* session) {
-    session->measurement = {};
-    session->measuring = true;
-}
-
-bool tsm_apm_measure_end(WebRtcSession* session, WebRtcMeasurement* result) {
-    if (!session->measuring) return false;
-    session->measuring = false;
-    *result = session->measurement;
-    const auto delay = session->processor->GetStatistics().delay_ms;
-    result->delay_ms = delay && *delay > 0 ? *delay + kRenderLookbackFrames * 10 : -1;
-    return true;
 }
