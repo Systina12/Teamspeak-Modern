@@ -21,6 +21,7 @@ Android 15 test renders with sample data. The module uses Material 3 Dark (non-O
 | Audio sample rate | <img src="screenshots/audio-sample-rate-original.webp" width="220" alt="Original TeamSpeak audio sample rate"> | <img src="screenshots/audio-sample-rate-material3.webp" width="220" alt="TeamSpeak Modern audio sample rate"> |
 | Audio processing | None | <img src="screenshots/audio-processing-material3.webp" width="220" alt="TeamSpeak Modern audio processing settings"> |
 | Channel view | <img src="screenshots/channel-original.webp" width="220" alt="Original TeamSpeak channel view"> | <img src="screenshots/channel-material3.webp" width="220" alt="TeamSpeak Modern channel view"> |
+| Simplified Chinese | Not built in | Built in |
 
 ## Build
 

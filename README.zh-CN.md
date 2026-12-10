@@ -21,6 +21,7 @@ TeamSpeak Android 版的 LSPosed 现代化外观模块，提供 OLED 纯黑模�
 | 音频采样率弹窗 | <img src="screenshots/audio-sample-rate-original.webp" width="220" alt="原版音频采样率弹窗"> | <img src="screenshots/audio-sample-rate-material3.webp" width="220" alt="模块版音频采样率弹窗"> |
 | **Audio processing** | 无 | <img src="screenshots/audio-processing-material3.webp" width="220" alt="模块版音频处理设置"> |
 | 频道页 | <img src="screenshots/channel-original.webp" width="220" alt="原版频道页"> | <img src="screenshots/channel-material3.webp" width="220" alt="模块版频道页"> |
+| 简体中文 | 未内置 | 已内置 |
 
 ## 构建
 
