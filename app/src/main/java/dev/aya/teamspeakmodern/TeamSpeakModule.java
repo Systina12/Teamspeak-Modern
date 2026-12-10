@@ -27,14 +27,22 @@ import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
+import de.robv.android.xposed.IXposedHookZygoteInit;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
-public final class TeamSpeakModule implements IXposedHookLoadPackage {
-    static final String VERSION_NAME = "0.7.6";
+public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHookZygoteInit {
+    static final String VERSION_NAME = "0.7.7";
     private static final String PTT_CANCEL_EVENT = "teamspeakModernPttCancelEvent";
+
+    private String modulePath;
+
+    @Override
+    public void initZygote(StartupParam startup) {
+        modulePath = startup.modulePath;
+    }
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam pkg) {
@@ -52,6 +60,7 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage {
                         long version = Build.VERSION.SDK_INT >= 28
                                 ? info.getLongVersionCode() : info.versionCode;
                         if (version == Target.VERSION) {
+                            LanguagePacks.install(pkg.classLoader, modulePath);
                             TeamSpeakStyle style = new TeamSpeakStyle(context);
                             install(pkg.classLoader, style);
                             ((Application) param.thisObject).registerComponentCallbacks(new ComponentCallbacks() {

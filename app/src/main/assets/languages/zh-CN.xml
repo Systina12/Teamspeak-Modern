@@ -1,0 +1,837 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<language>
+  <lng>简体中文</lng>
+  <entry><key> error.multiplecomplaints")</key><value>无法就同一客户端提交多条投诉</value></entry>
+  <entry><key>accountmanager.clientupdate.recommended.description</key><value>myTeamSpeak 服务已更新，请更新 TeamSpeak 应用。</value></entry>
+  <entry><key>accountmanager.clientupdate.required.description</key><value>myTeamSpeak 服务已更新。请更新 TeamSpeak 应用以继续使用同步功能。</value></entry>
+  <entry><key>accountmanager.clientupdate.title</key><value>应用更新</value></entry>
+  <entry><key>accountmanager.reenterpassword.message</key><value>同步功能暂时不可用。请输入当前账号的密码。</value></entry>
+  <entry><key>accountmanager.reenterpassword.message.success</key><value>密码验证成功。</value></entry>
+  <entry><key>accountmanager.reenterpassword.title</key><value>myTeamSpeak 会话已过期</value></entry>
+  <entry><key>additem.name</key><value>名称</value></entry>
+  <entry><key>allow</key><value>允许</value></entry>
+  <entry><key>audiofocus.request.failed</key><value>无法获取音频焦点，请前往 www.teamspeak.com 的论坛联系我们。</value></entry>
+  <entry><key>audiosettings.array.play</key><value>语音通话,音乐</value></entry>
+  <entry><key>audiosettings.array.rec</key><value>默认,麦克风,语音通信</value></entry>
+  <entry><key>audiosettings.button.start</key><value>开始测试</value></entry>
+  <entry><key>audiosettings.button.stop</key><value>停止测试</value></entry>
+  <entry><key>audiosettings.error</key><value>错误：设置或设备不受支持</value></entry>
+  <entry><key>audiosettings.invalidsamplerates.error.message</key><value>音频配置有误。请调整音频设置，或前往 www.teamspeak.com 的论坛联系我们。</value></entry>
+  <entry><key>audiosettings.invalidsamplerates.error.title</key><value>错误</value></entry>
+  <entry><key>audiosettings.text</key><value>音频设置</value></entry>
+  <entry><key>audiosettings.text.play</key><value>播放采样率</value></entry>
+  <entry><key>audiosettings.text.playbackstream</key><value>播放</value></entry>
+  <entry><key>audiosettings.text.rec</key><value>录音采样率</value></entry>
+  <entry><key>audiosettings.text.recordstream</key><value>录音</value></entry>
+  <entry><key>avatar.deleted</key><value>你的头像已删除</value></entry>
+  <entry><key>banlist.created</key><value>创建时间</value></entry>
+  <entry><key>banlist.creator</key><value>创建者</value></entry>
+  <entry><key>banlist.dialog.info</key><value>删除封禁记录？</value></entry>
+  <entry><key>banlist.expires</key><value>到期时间</value></entry>
+  <entry><key>banlist.reason</key><value>原因：</value></entry>
+  <entry><key>blackandgraylist.contacthost</key><value>如果你是此服务器的所有者，请向托管商确认服务器使用了有效的 TeamSpeak 许可证。</value></entry>
+  <entry><key>blackandgraylist.invalidlicense</key><value>此 TeamSpeak 服务器似乎使用了无效的许可证</value></entry>
+  <entry><key>blacklist.warning</key><value>此 TeamSpeak 服务器已被列入黑名单</value></entry>
+  <entry><key>bookmark.entry.defaultchannel</key><value>默认频道</value></entry>
+  <entry><key>bookmark.entry.defaultchannelid</key><value>默认频道 ID</value></entry>
+  <entry><key>bookmark.entry.defaultchannelpassword</key><value>频道密码</value></entry>
+  <entry><key>bookmark.entry.error.couldnotsave</key><value>无法将书签保存到本地</value></entry>
+  <entry><key>bookmark.entry.ident</key><value>身份</value></entry>
+  <entry><key>bookmark.entry.label</key><value>标签</value></entry>
+  <entry><key>bookmark.entry.location</key><value>位置</value></entry>
+  <entry><key>bookmark.entry.mytsid</key><value>发送 myTeamSpeak ID</value></entry>
+  <entry><key>bookmark.entry.mytsid.description</key><value>发送 myTeamSpeak ID 后可使用 Twitch 集成等服务</value></entry>
+  <entry><key>bookmark.entry.nickname</key><value>昵称</value></entry>
+  <entry><key>bookmark.entry.phoneticNickname</key><value>昵称读音</value></entry>
+  <entry><key>bookmark.entry.queryclient</key><value>显示 ServerQuery 客户端</value></entry>
+  <entry><key>bookmark.entry.queryclient.text</key><value>在频道树中显示或隐藏 ServerQuery 客户端</value></entry>
+  <entry><key>bookmark.entry.serveraddress</key><value>服务器昵称或地址</value></entry>
+  <entry><key>bookmark.entry.serverpassword</key><value>服务器密码</value></entry>
+  <entry><key>bookmark.entry.serverport</key><value>端口</value></entry>
+  <entry><key>bookmark.entry.subscribedchannels</key><value>已订阅的频道</value></entry>
+  <entry><key>bookmark.entry.title</key><value>书签</value></entry>
+  <entry><key>bookmark.listbookmark.delete</key><value>删除书签</value></entry>
+  <entry><key>bookmark.listbookmark.delete.text</key><value>确定从书签中移除「%1$s」吗？</value></entry>
+  <entry><key>bookmark.listbookmark.newentry</key><value>新建书签</value></entry>
+  <entry><key>bookmark.listbookmark.options</key><value>选项</value></entry>
+  <entry><key>bookmark.newbookmark</key><value>新建服务器</value></entry>
+  <entry><key>bookmark.placeholder</key><value>暂无书签</value></entry>
+  <entry><key>bookmark.text</key><value>书签</value></entry>
+  <entry><key>button.accept</key><value>接受</value></entry>
+  <entry><key>button.apply</key><value>应用</value></entry>
+  <entry><key>button.browser</key><value>浏览器</value></entry>
+  <entry><key>button.cancel</key><value>取消</value></entry>
+  <entry><key>button.clear</key><value>清除</value></entry>
+  <entry><key>button.close</key><value>关闭</value></entry>
+  <entry><key>button.connect</key><value>连接</value></entry>
+  <entry><key>button.continue</key><value>继续</value></entry>
+  <entry><key>button.delete</key><value>删除</value></entry>
+  <entry><key>button.edit</key><value>编辑</value></entry>
+  <entry><key>button.exit</key><value>退出</value></entry>
+  <entry><key>button.improve</key><value>提升</value></entry>
+  <entry><key>button.next</key><value>下一步</value></entry>
+  <entry><key>button.ok</key><value>确定</value></entry>
+  <entry><key>button.open</key><value>打开</value></entry>
+  <entry><key>button.reconnect</key><value>重新连接</value></entry>
+  <entry><key>button.reject</key><value>拒绝</value></entry>
+  <entry><key>button.request</key><value>请求</value></entry>
+  <entry><key>button.retry</key><value>重试</value></entry>
+  <entry><key>button.save</key><value>保存</value></entry>
+  <entry><key>button.send</key><value>发送</value></entry>
+  <entry><key>button.serverinfo</key><value>信息</value></entry>
+  <entry><key>button.setdefault</key><value>设为默认</value></entry>
+  <entry><key>button.settings</key><value>设置</value></entry>
+  <entry><key>button.start</key><value>开始</value></entry>
+  <entry><key>changelog.forceupdate</key><value>立即检查更新</value></entry>
+  <entry><key>changelog.info</key><value>更新日志</value></entry>
+  <entry><key>channeldialog.create.text</key><value>新建频道</value></entry>
+  <entry><key>channeldialog.editcodec</key><value>Speex 窄带,Speex 宽带,Speex 超宽带,CELT 单声道,Opus 语音,Opus 音乐</value></entry>
+  <entry><key>channeldialog.editcodec.text</key><value>编解码器：</value></entry>
+  <entry><key>channeldialog.editdefault</key><value>默认</value></entry>
+  <entry><key>channeldialog.editdeletedelay</key><value>删除延迟：</value></entry>
+  <entry><key>channeldialog.editdesc</key><value>描述：</value></entry>
+  <entry><key>channeldialog.editdesc.dialog</key><value>描述</value></entry>
+  <entry><key>channeldialog.editmaxclientslimited</key><value>限制人数</value></entry>
+  <entry><key>channeldialog.editname</key><value>名称：</value></entry>
+  <entry><key>channeldialog.editneededtalkpower</key><value>所需发言权限：</value></entry>
+  <entry><key>channeldialog.editpassword</key><value>密码：</value></entry>
+  <entry><key>channeldialog.editpreset</key><value>移动端语音,桌面端语音,音乐,自定义</value></entry>
+  <entry><key>channeldialog.editpreset.text</key><value>预设：</value></entry>
+  <entry><key>channeldialog.editquality.text</key><value>质量：</value></entry>
+  <entry><key>channeldialog.edittopic</key><value>频道类型：</value></entry>
+  <entry><key>channeldialog.edittype</key><value>频道类型：</value></entry>
+  <entry><key>channeldialog.edittype.spinner</key><value>临时,半永久,永久</value></entry>
+  <entry><key>channeldialog.maxclients</key><value>人数上限</value></entry>
+  <entry><key>channeldialog.voiceencrypted</key><value>加密语音数据</value></entry>
+  <entry><key>channelinfo.codec</key><value>编解码器：</value></entry>
+  <entry><key>channelinfo.codec.1</key><value>Speex 窄带</value></entry>
+  <entry><key>channelinfo.codec.2</key><value>Speex 宽带</value></entry>
+  <entry><key>channelinfo.codec.3</key><value>Speex 超宽带</value></entry>
+  <entry><key>channelinfo.codec.4</key><value>CELT 单声道</value></entry>
+  <entry><key>channelinfo.codec.5</key><value>Opus 语音</value></entry>
+  <entry><key>channelinfo.codec.6</key><value>Opus 音乐</value></entry>
+  <entry><key>channelinfo.codec.error</key><value>错误</value></entry>
+  <entry><key>channelinfo.codecquality</key><value>编解码质量：</value></entry>
+  <entry><key>channelinfo.currentclients</key><value>当前人数：</value></entry>
+  <entry><key>channelinfo.desc.permerror</key><value>***你没有权限查看此频道的描述***</value></entry>
+  <entry><key>channelinfo.description</key><value>描述：</value></entry>
+  <entry><key>channelinfo.name</key><value>名称：</value></entry>
+  <entry><key>channelinfo.subscription</key><value>订阅状态：</value></entry>
+  <entry><key>channelinfo.topic</key><value>主题：</value></entry>
+  <entry><key>channelinfo.type</key><value>类型：</value></entry>
+  <entry><key>channelinfo.unlimited</key><value>不限</value></entry>
+  <entry><key>channelinfo.value.default</key><value>默认</value></entry>
+  <entry><key>channelinfo.value.notsubscribed</key><value>未订阅</value></entry>
+  <entry><key>channelinfo.value.password</key><value>密码</value></entry>
+  <entry><key>channelinfo.value.permanent</key><value>永久</value></entry>
+  <entry><key>channelinfo.value.semipermanent</key><value>半永久</value></entry>
+  <entry><key>channelinfo.value.subscribed</key><value>已订阅</value></entry>
+  <entry><key>chat.connected</key><value>已连接到服务器「%1$s」</value></entry>
+  <entry><key>chat.flooding.text</key><value>操作触发了防刷屏保护，请几秒后重试。</value></entry>
+  <entry><key>chat.newmessages</key><value>新消息</value></entry>
+  <entry><key>chat.partner.disconnected</key><value>聊天对象已断开连接，不再可见。</value></entry>
+  <entry><key>chooseusername.dialog.title</key><value>选择用户名</value></entry>
+  <entry><key>clientdialog.ban.button</key><value>封禁</value></entry>
+  <entry><key>clientdialog.ban.duration</key><value>时长</value></entry>
+  <entry><key>clientdialog.ban.duration.array</key><value>分钟,小时,天,永久</value></entry>
+  <entry><key>clientdialog.ban.info</key><value>封禁</value></entry>
+  <entry><key>clientdialog.ban.name</key><value>名称或 ID：</value></entry>
+  <entry><key>clientdialog.complain.info</key><value>投诉</value></entry>
+  <entry><key>clientdialog.complain.title</key><value>投诉 %1$s</value></entry>
+  <entry><key>clientdialog.kick.info</key><value>踢出</value></entry>
+  <entry><key>clientdialog.kick.title.channel</key><value>将 %1$s 踢出频道！</value></entry>
+  <entry><key>clientdialog.kick.title.server</key><value>将 %1$s 踢出服务器！</value></entry>
+  <entry><key>clientdialog.poke.info</key><value>戳一下</value></entry>
+  <entry><key>clientdialog.poke.text</key><value>消息</value></entry>
+  <entry><key>clientdialog.poke.title</key><value>戳一下 %1$s</value></entry>
+  <entry><key>clientdialog.reason</key><value>原因</value></entry>
+  <entry><key>clientinfo.cgroup</key><value>频道组：</value></entry>
+  <entry><key>clientinfo.connected</key><value>上线时间：</value></entry>
+  <entry><key>clientinfo.description</key><value>描述：</value></entry>
+  <entry><key>clientinfo.nickname</key><value>昵称：</value></entry>
+  <entry><key>clientinfo.sgroup</key><value>服务器组：</value></entry>
+  <entry><key>clientinfo.value.grouperror</key><value>缺少用户组 %1$s</value></entry>
+  <entry><key>clientinfo.value.talkpower</key><value>该用户于 %1$s 请求发言权限\n（%2$s）\n</value></entry>
+  <entry><key>clientinfo.value.version</key><value>%1$s，运行于 %2$s</value></entry>
+  <entry><key>clientinfo.version</key><value>版本：</value></entry>
+  <entry><key>cloud</key><value>云端</value></entry>
+  <entry><key>codec.warning</key><value>需要 3G 或更快的网络</value></entry>
+  <entry><key>collision.additem</key><value>添加项目</value></entry>
+  <entry><key>collision.applyoptiontoall</key><value>尝试将此操作应用于所有冲突</value></entry>
+  <entry><key>collision.delteitemlocally</key><value>删除本地项目</value></entry>
+  <entry><key>collision.info.description</key><value>书签、身份或文件夹在多台设备上同时被编辑，或在一台设备上被删除，导致同步冲突。<p>可用的解决方式：</p><p><strong>删除本地项目</strong>：移除本地项目。</p><p><strong>保留本地项目</strong>：保留本地项目。</p><p><strong>添加项目</strong>：把本地项目添加到同步列表。</p><p><strong>移至本地</strong>：把云端项目添加到本地。</p><p><strong>使用本地项目</strong>：用本地版本替换云端版本。</p><p><strong>使用云端项目</strong>：用云端版本替换本地版本。</p></value></entry>
+  <entry><key>collision.info.title</key><value>同步冲突说明</value></entry>
+  <entry><key>collision.movetolocal</key><value>移至本地</value></entry>
+  <entry><key>collision.notdelteitemlocally</key><value>保留本地项目</value></entry>
+  <entry><key>collision.resolvedmultipleautomatically</key><value>已使用「%2$s」解决 %1$s 个冲突</value></entry>
+  <entry><key>collision.resolvedoneautomatically</key><value>已使用「%2$s」解决 1 个冲突</value></entry>
+  <entry><key>collision.resolver.title</key><value>同步冲突</value></entry>
+  <entry><key>collision.resolvingfailed</key><value>无法解决同步冲突</value></entry>
+  <entry><key>collision.resolvingsuccesful</key><value>同步冲突已解决</value></entry>
+  <entry><key>collision.type.bookmark</key><value>书签冲突</value></entry>
+  <entry><key>collision.type.folder</key><value>文件夹冲突</value></entry>
+  <entry><key>collision.type.identity</key><value>身份冲突</value></entry>
+  <entry><key>collision.updated</key><value>已更新</value></entry>
+  <entry><key>collision.uselocal</key><value>使用本地项目</value></entry>
+  <entry><key>collision.useremote</key><value>使用云端项目</value></entry>
+  <entry><key>connection.error.illegal.server.licence</key><value>无法验证服务器许可证，连接已断开</value></entry>
+  <entry><key>connection.error.initialization</key><value>无法初始化服务器连接</value></entry>
+  <entry><key>connection.error.maximum</key><value>使用同一身份的连接数已达上限</value></entry>
+  <entry><key>connection.error.time.difference.too.large</key><value>服务器与客户端的时间差过大</value></entry>
+  <entry><key>connection.inprocess</key><value>正在建立连接，请等待当前连接完成</value></entry>
+  <entry><key>connection.pwerror.text</key><value>服务器密码错误</value></entry>
+  <entry><key>connection.reconnect</key><value>重新连接失败</value></entry>
+  <entry><key>connection.reconnect.inprocess</key><value>正在重新连接，请等待</value></entry>
+  <entry><key>connection.reconnect.retry</key><value>正在重新连接……</value></entry>
+  <entry><key>connection.reconnect.retry.count</key><value>正在重新连接……（%1$d/%2$d）</value></entry>
+  <entry><key>connection.reconnect.text</key><value>重试 %1$d 次后仍无法连接</value></entry>
+  <entry><key>connectiondialog.info</key><value>正在连接……</value></entry>
+  <entry><key>connectiondialog.step0</key><value>正在尝试建立连接</value></entry>
+  <entry><key>connectiondialog.step1</key><value>已连接</value></entry>
+  <entry><key>connectiondialog.step2</key><value>正在加载频道</value></entry>
+  <entry><key>connectiondialog.step3</key><value>正在加载用户</value></entry>
+  <entry><key>connectioninfo.address</key><value>地址</value></entry>
+  <entry><key>connectioninfo.bandwidthmin</key><value>最近一分钟带宽</value></entry>
+  <entry><key>connectioninfo.bandwidthsec</key><value>最近一秒带宽</value></entry>
+  <entry><key>connectioninfo.bytetrans</key><value>传输字节数</value></entry>
+  <entry><key>connectioninfo.filebandwidth</key><value>文件传输带宽</value></entry>
+  <entry><key>connectioninfo.filebyte</key><value>文件传输字节数</value></entry>
+  <entry><key>connectioninfo.ip</key><value>IP 地址</value></entry>
+  <entry><key>connectioninfo.license</key><value>许可证</value></entry>
+  <entry><key>connectioninfo.name</key><value>名称</value></entry>
+  <entry><key>connectioninfo.packetloss</key><value>平均丢包率</value></entry>
+  <entry><key>connectioninfo.packettrans</key><value>传输数据包数</value></entry>
+  <entry><key>connectioninfo.ping</key><value>平均延迟</value></entry>
+  <entry><key>connectioninfo.platform</key><value>平台</value></entry>
+  <entry><key>connectioninfo.servernicknames</key><value>服务器昵称</value></entry>
+  <entry><key>connectioninfo.tablein</key><value>接收</value></entry>
+  <entry><key>connectioninfo.tableout</key><value>发送</value></entry>
+  <entry><key>connectioninfo.title</key><value>连接信息</value></entry>
+  <entry><key>connectioninfo.uptime</key><value>运行时长</value></entry>
+  <entry><key>connectioninfo.version</key><value>版本</value></entry>
+  <entry><key>connectioninfoclient.bandwidthmin</key><value>最近一分钟带宽</value></entry>
+  <entry><key>connectioninfoclient.bandwidthsec</key><value>最近一秒带宽</value></entry>
+  <entry><key>connectioninfoclient.bytetrans</key><value>传输字节数</value></entry>
+  <entry><key>connectioninfoclient.caddress</key><value>客户端地址</value></entry>
+  <entry><key>connectioninfoclient.contime</key><value>连接时长</value></entry>
+  <entry><key>connectioninfoclient.filebandwidth</key><value>文件传输带宽</value></entry>
+  <entry><key>connectioninfoclient.idle</key><value>空闲时长</value></entry>
+  <entry><key>connectioninfoclient.iphidden</key><value>已隐藏</value></entry>
+  <entry><key>connectioninfoclient.loading</key><value>正在接收……</value></entry>
+  <entry><key>connectioninfoclient.name</key><value>客户端名称</value></entry>
+  <entry><key>connectioninfoclient.packettrans</key><value>传输数据包数</value></entry>
+  <entry><key>connectioninfoclient.packloss</key><value>丢包率</value></entry>
+  <entry><key>connectioninfoclient.ping</key><value>平均延迟</value></entry>
+  <entry><key>connectioninfoclient.saddress</key><value>服务器地址</value></entry>
+  <entry><key>connectioninfoclient.tablein</key><value>接收</value></entry>
+  <entry><key>connectioninfoclient.tableout</key><value>发送</value></entry>
+  <entry><key>connectioninfoclient.title</key><value>连接信息</value></entry>
+  <entry><key>contact.avatar.ignored</key><value>［头像已忽略］</value></entry>
+  <entry><key>contact.delete.info</key><value>删除联系人</value></entry>
+  <entry><key>contact.delete.text</key><value>确定删除 %1$s 吗？</value></entry>
+  <entry><key>contact.settings.display</key><value>显示</value></entry>
+  <entry><key>contact.settings.display.array</key><value>自定义名称和昵称,仅自定义名称,仅昵称</value></entry>
+  <entry><key>contact.settings.hideavatar</key><value>隐藏头像</value></entry>
+  <entry><key>contact.settings.hideaway</key><value>隐藏离开状态</value></entry>
+  <entry><key>contact.settings.ignore</key><value>忽略</value></entry>
+  <entry><key>contact.settings.ignorepokes</key><value>忽略戳一戳</value></entry>
+  <entry><key>contact.settings.ignoreprivatechat</key><value>忽略私聊</value></entry>
+  <entry><key>contact.settings.ignorepublicchat</key><value>忽略公开聊天</value></entry>
+  <entry><key>contact.settings.info</key><value>联系人：%1$s</value></entry>
+  <entry><key>contact.settings.mute</key><value>静音</value></entry>
+  <entry><key>contact.settings.name</key><value>自定义名称</value></entry>
+  <entry><key>contact.settings.status.array</key><value>普通,已屏蔽,好友</value></entry>
+  <entry><key>contact.settings.whisper</key><value>悄悄话</value></entry>
+  <entry><key>contact.settings.whisper.allow</key><value>允许</value></entry>
+  <entry><key>contact.settings.whisper.deny</key><value>拒绝</value></entry>
+  <entry><key>contactbug.info</key><value>联系我们</value></entry>
+  <entry><key>contactbug.text</key><value>请访问 www.teamspeak.com 的 Android 论坛</value></entry>
+  <entry><key>contentdownloader.error</key><value>发生错误！</value></entry>
+  <entry><key>contentdownloader.extracting</key><value>正在解压 %1$s</value></entry>
+  <entry><key>contentdownloader.info</key><value>正在下载……</value></entry>
+  <entry><key>contentdownloader.updateinfo.info</key><value>内容更新</value></entry>
+  <entry><key>contentdownloader.updateinfo.text</key><value>发现更新：\n%1$s</value></entry>
+  <entry><key>contentdownloader.wlan</key><value>请连接 Wi-Fi</value></entry>
+  <entry><key>cpucheck.unsupporteddevice.info</key><value>此设备似乎使用 ARMv6 架构，而 TeamSpeak 3 至少需要 ARMv7。\n如果你认为这是误报，请访问 http://forum.teamspeak.com。</value></entry>
+  <entry><key>cpucheck.unsupporteddevice.title</key><value>设备不受支持</value></entry>
+  <entry><key>crashreport.alwayssend</key><value>始终发送</value></entry>
+  <entry><key>crashreport.description</key><value>要发送报告以便我们修复此问题吗？</value></entry>
+  <entry><key>crashreport.dontsend</key><value>不发送</value></entry>
+  <entry><key>crashreport.send</key><value>发送报告</value></entry>
+  <entry><key>crashreport.title</key><value>TeamSpeak 意外退出</value></entry>
+  <entry><key>create</key><value>创建</value></entry>
+  <entry><key>critical.audio</key><value>严重错误</value></entry>
+  <entry><key>critical.audio.text</key><value>找不到可用的音频设备。请前往 www.teamspeak.com 的论坛反馈，以便我们支持更多设备。</value></entry>
+  <entry><key>critical.payment</key><value>付款验证出错</value></entry>
+  <entry><key>critical.payment.network</key><value>网络异常，Google 无法验证付款状态。请稍后重试，或打开应用商店，从那里启动应用。</value></entry>
+  <entry><key>critical.payment.nocode</key><value>Google 无法验证付款状态。\n请稍后重试，或打开应用商店。</value></entry>
+  <entry><key>critical.payment.other</key><value>Google 无法验证付款状态：%1$d\n请稍后重试，或打开应用商店。</value></entry>
+  <entry><key>critical.payment.permission</key><value>尚未授予应用使用 Google Play 许可验证的权限</value></entry>
+  <entry><key>critical.payment.store</key><value>设备似乎没有安装 Google Play 商店，或尚未登录 Google 账号。</value></entry>
+  <entry><key>critical.tts</key><value>文字转语音出错</value></entry>
+  <entry><key>critical.tts.text</key><value>文字转语音功能已停用或发生内部错误。提示音已切换为女声。</value></entry>
+  <entry><key>day</key><value>天</value></entry>
+  <entry><key>days</key><value>天</value></entry>
+  <entry><key>deny</key><value>拒绝</value></entry>
+  <entry><key>dialog.channel.delete.dialog.text</key><value>删除频道：%1$s</value></entry>
+  <entry><key>dialog.channel.delete.text</key><value>删除频道</value></entry>
+  <entry><key>dialog.channel.delete.warn1</key><value>此频道还有用户。\n确定删除频道并将所有用户移出吗？</value></entry>
+  <entry><key>dialog.channel.delete.warn2</key><value>此频道还有子频道。\n确定全部删除吗？</value></entry>
+  <entry><key>dialog.channel.delete.warn3</key><value>确定删除此频道吗？</value></entry>
+  <entry><key>dialog.channel.edit.text</key><value>编辑频道</value></entry>
+  <entry><key>dialog.channel.info.text</key><value>频道信息</value></entry>
+  <entry><key>dialog.channel.join.text</key><value>加入频道</value></entry>
+  <entry><key>dialog.channel.move.info</key><value>移动频道：%1$s</value></entry>
+  <entry><key>dialog.channel.move.info1</key><value>置于下方</value></entry>
+  <entry><key>dialog.channel.move.info2</key><value>移入其中</value></entry>
+  <entry><key>dialog.channel.move.text</key><value>移动频道</value></entry>
+  <entry><key>dialog.channel.subscribe.text1</key><value>订阅</value></entry>
+  <entry><key>dialog.channel.subscribe.text2</key><value>取消订阅</value></entry>
+  <entry><key>dialog.client.addcontact.text</key><value>添加联系人</value></entry>
+  <entry><key>dialog.client.ban.text</key><value>封禁</value></entry>
+  <entry><key>dialog.client.changenickname</key><value>修改昵称</value></entry>
+  <entry><key>dialog.client.channelcommander.text</key><value>设为频道指挥</value></entry>
+  <entry><key>dialog.client.channelcommander.unset</key><value>取消频道指挥</value></entry>
+  <entry><key>dialog.client.chat.text</key><value>打开聊天</value></entry>
+  <entry><key>dialog.client.cinfo.text</key><value>连接信息</value></entry>
+  <entry><key>dialog.client.complain.text</key><value>投诉</value></entry>
+  <entry><key>dialog.client.contact.text</key><value>联系人</value></entry>
+  <entry><key>dialog.client.editcontact.text</key><value>编辑联系人</value></entry>
+  <entry><key>dialog.client.group.text</key><value>设置用户组</value></entry>
+  <entry><key>dialog.client.info.text</key><value>客户端信息</value></entry>
+  <entry><key>dialog.client.kickchannel.text</key><value>踢出频道</value></entry>
+  <entry><key>dialog.client.kickserver.text</key><value>踢出服务器</value></entry>
+  <entry><key>dialog.client.move.dialog.info</key><value>移动</value></entry>
+  <entry><key>dialog.client.move.dialog.text</key><value>移动用户：</value></entry>
+  <entry><key>dialog.client.move.movetoownchannel</key><value>将用户移到当前频道</value></entry>
+  <entry><key>dialog.client.move.text</key><value>移动用户</value></entry>
+  <entry><key>dialog.client.mute.text1</key><value>静音</value></entry>
+  <entry><key>dialog.client.mute.text2</key><value>取消静音</value></entry>
+  <entry><key>dialog.client.poke.text</key><value>戳一下</value></entry>
+  <entry><key>dialog.client.priorityspeaker.text</key><value>设为优先发言者</value></entry>
+  <entry><key>dialog.client.priorityspeaker.unset</key><value>取消优先发言</value></entry>
+  <entry><key>dialog.client.removecontact.text</key><value>移除联系人</value></entry>
+  <entry><key>dialog.client.talkpower.text1</key><value>授予发言权限</value></entry>
+  <entry><key>dialog.client.talkpower.text2</key><value>撤销发言权限</value></entry>
+  <entry><key>dialog.client.volumemodifier.text</key><value>调节音量</value></entry>
+  <entry><key>dialog.folder.addfailed</key><value>无法保存文件夹</value></entry>
+  <entry><key>dialog.folder.title</key><value>文件夹</value></entry>
+  <entry><key>dialog.folder.updatefailed</key><value>无法更新文件夹</value></entry>
+  <entry><key>dialog.license.reject.info</key><value>已拒绝</value></entry>
+  <entry><key>dialog.license.reject.text</key><value>已拒绝新的许可协议</value></entry>
+  <entry><key>dialog.serverpassword.enter</key><value>输入服务器密码</value></entry>
+  <entry><key>dialog.virtualserver.bindintegrationerror.text</key><value>无法绑定或解绑集成</value></entry>
+  <entry><key>dialog.virtualserver.edit.text</key><value>已选中服务器「%1$s」</value></entry>
+  <entry><key>dialog.virtualserver.istalledintegrationerror.text</key><value>安装集成时出错</value></entry>
+  <entry><key>dialog.virtualserver.istalledintegrationlimit.text</key><value>每台服务器只能安装一个同类型集成。</value></entry>
+  <entry><key>dialog.virtualserver.istalledintegrationlimit.title</key><value>绑定集成失败</value></entry>
+  <entry><key>dialog.virtualserver.menu.buttonaddpw</key><value>添加临时密码</value></entry>
+  <entry><key>dialog.virtualserver.menu.createspacer</key><value>创建分隔频道</value></entry>
+  <entry><key>dialog.virtualserver.menu.createspacer.text</key><value>将分隔频道插入到以下频道之后：</value></entry>
+  <entry><key>dialog.virtualserver.menu.info</key><value>编辑虚拟服务器</value></entry>
+  <entry><key>dialog.virtualserver.removeintegrationnotpossible.text</key><value>需要有效的 myTeamSpeak ID。</value></entry>
+  <entry><key>dialog.virtualserver.removeintegrationnotpossible.title</key><value>无法移除</value></entry>
+  <entry><key>disconnect.button</key><value>断开连接</value></entry>
+  <entry><key>disconnect.info</key><value>断开连接</value></entry>
+  <entry><key>disconnect.text</key><value>确定断开与服务器的连接吗？</value></entry>
+  <entry><key>donotaskagain</key><value>不再询问</value></entry>
+  <entry><key>error.connection.to.server</key><value>连接服务器时出错，连接已取消。</value></entry>
+  <entry><key>error.filetransfer.message</key><value>传输「%1$s」时出错（%2$s）</value></entry>
+  <entry><key>error.input.address.invalid</key><value>地址无效</value></entry>
+  <entry><key>error.input.charminsizethree</key><value>此字段至少需要 3 个字符</value></entry>
+  <entry><key>error.input.empty</key><value>请填写此字段</value></entry>
+  <entry><key>error.input.invalidchar</key><value>含有无效字符</value></entry>
+  <entry><key>error.input.nicknameinvalid</key><value>服务器昵称无效</value></entry>
+  <entry><key>error.input.port.invalid</key><value>端口无效</value></entry>
+  <entry><key>error.input.tolong</key><value>输入过长</value></entry>
+  <entry><key>error.input.toshort</key><value>输入过短</value></entry>
+  <entry><key>error.inputinvalid</key><value>输入无效</value></entry>
+  <entry><key>error.integration.info.not.present.yet</key><value>暂无信息</value></entry>
+  <entry><key>error.integration.internal</key><value>内部错误</value></entry>
+  <entry><key>error.integration.invalid</key><value>无效</value></entry>
+  <entry><key>error.integration.invalid.integration</key><value>集成无效</value></entry>
+  <entry><key>error.integration.invalid.integration.id</key><value>集成 ID 无效</value></entry>
+  <entry><key>error.integration.invalid.parameter</key><value>参数无效</value></entry>
+  <entry><key>error.integration.invalid.user</key><value>用户无效</value></entry>
+  <entry><key>error.integration.server.not.reachable</key><value>无法连接服务器</value></entry>
+  <entry><key>error.integration.session.expired</key><value>会话已过期</value></entry>
+  <entry><key>event.channel.created</key><value>已创建频道「%1$s」</value></entry>
+  <entry><key>event.channel.created.by.other</key><value>「%2$s」创建了频道「%1$s」</value></entry>
+  <entry><key>event.channel.createdbyother</key><value>「%2$s」创建了频道「%1$s」</value></entry>
+  <entry><key>event.channel.deleted</key><value>「%2$s」删除了频道「%1$s」</value></entry>
+  <entry><key>event.channel.deleted.self</key><value>已删除频道「%1$s」</value></entry>
+  <entry><key>event.channel.edit</key><value>「%2$s」编辑了频道「%1$s」</value></entry>
+  <entry><key>event.channel.edit.self</key><value>已编辑频道「%1$s」</value></entry>
+  <entry><key>event.channel.moved</key><value>「%2$s」移动了频道「%1$s」，新的上级频道为「%3$s」。</value></entry>
+  <entry><key>event.channel.moved.self</key><value>已移动频道「%1$s」，新的上级频道为「%2$s」。</value></entry>
+  <entry><key>event.chat.closed</key><value>聊天对象已关闭会话</value></entry>
+  <entry><key>event.client.ban</key><value>「%1$s」被「%4$s」封禁%2$s%3$s</value></entry>
+  <entry><key>event.client.ban.reason</key><value>「%1$s」被「%4$s」封禁%2$s%3$s（%5$s）</value></entry>
+  <entry><key>event.client.disconnected</key><value>「%1$s」已断开连接（%2$s）</value></entry>
+  <entry><key>event.client.dropped</key><value>「%1$s」已掉线（连接丢失）</value></entry>
+  <entry><key>event.client.kick</key><value>「%1$s」被「%2$s」踢出服务器</value></entry>
+  <entry><key>event.client.kick.reason</key><value>「%1$s」被「%2$s」踢出服务器（%3$s）</value></entry>
+  <entry><key>event.client.kicked</key><value>「%1$s」被「%3$s」踢出频道「%2$s」</value></entry>
+  <entry><key>event.client.kicked.idletimeexceeded</key><value>你已空闲太久</value></entry>
+  <entry><key>event.client.kicked.reason</key><value>「%1$s」被「%3$s」踢出频道「%2$s」（%4$s）</value></entry>
+  <entry><key>event.client.kicked.self</key><value>你被「%2$s」踢出频道「%1$s」</value></entry>
+  <entry><key>event.client.kicked.self.reason</key><value>你被「%2$s」踢出频道「%1$s」（%3$s）</value></entry>
+  <entry><key>event.client.move.a</key><value>「%1$s」加入了频道「%2$s」</value></entry>
+  <entry><key>event.client.move.b</key><value>「%1$s」从频道「%2$s」进入视野</value></entry>
+  <entry><key>event.client.move.c</key><value>「%1$s」从频道「%2$s」切换到「%3$s」</value></entry>
+  <entry><key>event.client.move.d</key><value>「%1$s」已离开，前往频道「%2$s」</value></entry>
+  <entry><key>event.client.move.e</key><value>「%1$s」从「%2$s」切换到频道「%3$s」</value></entry>
+  <entry><key>event.client.move.f</key><value>「%1$s」从「%2$s」切换到频道「%3$s」，已离开视野</value></entry>
+  <entry><key>event.client.move.self</key><value>你从频道「%1$s」切换到了「%2$s」</value></entry>
+  <entry><key>event.client.movemoved</key><value>「%4$s」将「%1$s」从「%2$s」移动到频道「%3$s」</value></entry>
+  <entry><key>event.client.movemoved.self</key><value>「%2$s」将你移动到了「%1$s」</value></entry>
+  <entry><key>event.client.movemoved.self.info</key><value>你正在频道「%1$s」中通话</value></entry>
+  <entry><key>event.client.recording.isrecording</key><value>「%1$s」正在录音</value></entry>
+  <entry><key>event.client.recording.record</key><value>*** %1$s ***［录音中］</value></entry>
+  <entry><key>event.client.recording.started</key><value>「%1$s」开始录音</value></entry>
+  <entry><key>event.client.recording.stop</key><value>「%1$s」停止录音</value></entry>
+  <entry><key>event.group.channel.assigned</key><value>%3$s 向「%2$s」分配了频道组「%1$s」。</value></entry>
+  <entry><key>event.group.server.assigned</key><value>「%3$s」将「%1$s」加入了服务器组「%2$s」。</value></entry>
+  <entry><key>event.group.server.deleted</key><value>「%3$s」将「%1$s」移出了服务器组「%2$s」。</value></entry>
+  <entry><key>firststart.continuewithoutlogin</key><value>跳过登录</value></entry>
+  <entry><key>firststart.info</key><value>myTeamSpeak 账号可以跨设备同步你的书签和身份</value></entry>
+  <entry><key>firststart.login</key><value>使用 myTeamSpeak 账号登录</value></entry>
+  <entry><key>firststart.title</key><value>欢迎使用 myTeamSpeak</value></entry>
+  <entry><key>folder.unnamed</key><value>未命名文件夹</value></entry>
+  <entry><key>for</key><value>时长</value></entry>
+  <entry><key>groupdialog.channeltext</key><value>频道组：</value></entry>
+  <entry><key>groupdialog.servertext</key><value>服务器组：</value></entry>
+  <entry><key>gui.extern.addbookmark</key><value>添加书签</value></entry>
+  <entry><key>gui.extern.alreadyconnected</key><value>你已连接到服务器「%1$s」。要断开并连接到「%2$s」吗？</value></entry>
+  <entry><key>gui.extern.button1</key><value>连接</value></entry>
+  <entry><key>gui.extern.button2</key><value>添加书签</value></entry>
+  <entry><key>gui.extern.info</key><value>TeamSpeak 3 链接</value></entry>
+  <entry><key>gui.extern.text</key><value>找到以下主机：\n%1$s</value></entry>
+  <entry><key>hour</key><value>小时</value></entry>
+  <entry><key>hours</key><value>小时</value></entry>
+  <entry><key>ident.file.error.dialog.info</key><value>选择文件</value></entry>
+  <entry><key>ident.file.error.dialog.text1</key><value>请先挂载 SD 卡</value></entry>
+  <entry><key>ident.file.error.dialog.text2</key><value>在 %1$s 中找不到 .ini 文件</value></entry>
+  <entry><key>ident.file.error.info</key><value>错误</value></entry>
+  <entry><key>ident.file.error.text1</key><value>文件无效或已损坏</value></entry>
+  <entry><key>ident.file.error.text2</key><value>文件已不存在</value></entry>
+  <entry><key>ident.file.foundidentities</key><value>找到的身份</value></entry>
+  <entry><key>identity.error.default.update.failed</key><value>设置昵称时出错，可在「身份」中手动修改昵称</value></entry>
+  <entry><key>identity.error.reference</key><value>指定身份不可用，已切换到默认身份</value></entry>
+  <entry><key>identity.info</key><value>删除身份</value></entry>
+  <entry><key>identity.not.available</key><value>本地没有此身份</value></entry>
+  <entry><key>identity.securitylevel</key><value>安全等级</value></entry>
+  <entry><key>identity.text</key><value>确定移除此身份吗？</value></entry>
+  <entry><key>identity.uniqueid</key><value>唯一 ID</value></entry>
+  <entry><key>import.sync.loadingitems</key><value>正在加载项目</value></entry>
+  <entry><key>integrations.available</key><value>可用集成</value></entry>
+  <entry><key>integrations.delete.group.query</key><value>确定删除 %1$s 集成组吗？</value></entry>
+  <entry><key>integrations.delete.group.query.title</key><value>删除集成组</value></entry>
+  <entry><key>integrations.delete.query</key><value>确定删除 %1$s 集成吗？</value></entry>
+  <entry><key>integrations.delete.query.title</key><value>删除集成</value></entry>
+  <entry><key>integrations.install</key><value>安装</value></entry>
+  <entry><key>integrations.linkwithaccount</key><value>关联你的 %1$s 账号</value></entry>
+  <entry><key>integrations.server</key><value>服务器集成</value></entry>
+  <entry><key>integrations.server.selectgroup</key><value>选择服务器组</value></entry>
+  <entry><key>integrations.visitdashboard</key><value>打开\n控制面板</value></entry>
+  <entry><key>license.noemail.desc</key><value>改用浏览器打开？</value></entry>
+  <entry><key>license.noemail.title</key><value>此设备尚未配置邮件账号。</value></entry>
+  <entry><key>local</key><value>本地</value></entry>
+  <entry><key>login</key><value>登录</value></entry>
+  <entry><key>login.createaccount</key><value>创建账号</value></entry>
+  <entry><key>login.email</key><value>电子邮箱</value></entry>
+  <entry><key>login.email.pending</key><value>账号尚未验证</value></entry>
+  <entry><key>login.error.2fa.device.id.missing</key><value>缺少双重验证的设备 ID。</value></entry>
+  <entry><key>login.error.2fa.invalid</key><value>双重验证码无效。</value></entry>
+  <entry><key>login.error.2fa.required</key><value>此账号需要双重验证。</value></entry>
+  <entry><key>login.error.2fa.secret.missing</key><value>缺少双重验证密钥。</value></entry>
+  <entry><key>login.error.otp.renewal.invalid</key><value>一次性密码续期无效。</value></entry>
+  <entry><key>login.error.title</key><value>登录失败</value></entry>
+  <entry><key>login.loggingin</key><value>正在使用以下账号登录</value></entry>
+  <entry><key>login.password</key><value>密码</value></entry>
+  <entry><key>login.successful</key><value>登录成功</value></entry>
+  <entry><key>login.title</key><value>使用 myTeamSpeak 账号登录</value></entry>
+  <entry><key>menu.away.revoke</key><value>设为在线</value></entry>
+  <entry><key>menu.away.set</key><value>设为离开</value></entry>
+  <entry><key>menu.away.text</key><value>离开原因：</value></entry>
+  <entry><key>menu.banlist</key><value>封禁列表</value></entry>
+  <entry><key>menu.changelog</key><value>更新日志</value></entry>
+  <entry><key>menu.contact</key><value>我的联系人</value></entry>
+  <entry><key>menu.contactbug</key><value>联系我们 / 报告问题</value></entry>
+  <entry><key>menu.copyright</key><value>版权信息</value></entry>
+  <entry><key>menu.copyright.text</key><value>版权：</value></entry>
+  <entry><key>menu.createchannel</key><value>创建频道</value></entry>
+  <entry><key>menu.createchannel.text</key><value>将新频道插入到以下频道之后：</value></entry>
+  <entry><key>menu.createsubchannel</key><value>创建子频道</value></entry>
+  <entry><key>menu.createsubchannel.text</key><value>在以下频道内创建子频道：</value></entry>
+  <entry><key>menu.dialog_license_agreement</key><value>许可协议</value></entry>
+  <entry><key>menu.identity</key><value>身份</value></entry>
+  <entry><key>menu.privkey</key><value>使用权限密钥</value></entry>
+  <entry><key>menu.settings</key><value>设置</value></entry>
+  <entry><key>menu.talkpower.cancel</key><value>取消发言权限请求</value></entry>
+  <entry><key>menu.talkpower.reason</key><value>请求发言权限</value></entry>
+  <entry><key>menu.talkpower.reason.text</key><value>原因：</value></entry>
+  <entry><key>menu.talkpower.request</key><value>请求发言权限</value></entry>
+  <entry><key>menu.temporarypasswords</key><value>临时密码</value></entry>
+  <entry><key>menu.update</key><value>更新</value></entry>
+  <entry><key>messages.ban.info</key><value>已被服务器封禁</value></entry>
+  <entry><key>messages.ban.text</key><value>封禁者：「%1$s」\n时长：%2$s\n原因：%3$s</value></entry>
+  <entry><key>messages.ban.text.permanent</key><value>你已被永久封禁。原因：%1$s</value></entry>
+  <entry><key>messages.batteryoptimizations.text</key><value>要让 TeamSpeak 3 在后台运行，请为它关闭电池优化。点「确定」可打开系统设置。</value></entry>
+  <entry><key>messages.batteryoptimizations.title</key><value>电池优化</value></entry>
+  <entry><key>messages.channelerror.dontshowagain</key><value>不再显示</value></entry>
+  <entry><key>messages.channelerror.maxclients</key><value>频道已满</value></entry>
+  <entry><key>messages.channelerror.maxclients.text</key><value>连接失败：频道人数已达上限。是否加入服务器的默认频道？</value></entry>
+  <entry><key>messages.channelerror.maxfamilyclients</key><value>频道及其子频道已满</value></entry>
+  <entry><key>messages.channelerror.maxfamilyclients.text</key><value>连接失败：频道及其子频道的总人数已达上限。是否加入服务器的默认频道？</value></entry>
+  <entry><key>messages.channelerror.text</key><value>频道错误</value></entry>
+  <entry><key>messages.clienterror.text</key><value>客户端错误</value></entry>
+  <entry><key>messages.clientoutdated.text1</key><value>客户端版本过旧</value></entry>
+  <entry><key>messages.clientoutdated.text2</key><value>此服务器需要较新版本的客户端。\n请前往应用商店更新。</value></entry>
+  <entry><key>messages.conerror.text</key><value>连接错误</value></entry>
+  <entry><key>messages.disconnected.info</key><value>连接状态</value></entry>
+  <entry><key>messages.disconnected.text</key><value>已断开连接</value></entry>
+  <entry><key>messages.error.securitylevel</key><value>当前身份的安全等级不足。\n请导入安全等级至少为 %1$s 的身份。</value></entry>
+  <entry><key>messages.error.text</key><value>错误</value></entry>
+  <entry><key>messages.forceptt.off</key><value>强制按键发言权限已撤销，正在启用语音激活。</value></entry>
+  <entry><key>messages.forceptt.on</key><value>已收到强制按键发言权限，正在启用按键发言。</value></entry>
+  <entry><key>messages.forceptt.text</key><value>强制按键发言</value></entry>
+  <entry><key>messages.hostmessage</key><value>服务器消息</value></entry>
+  <entry><key>messages.identityimprove.postconnect.message</key><value>要连接到服务器「%1s」吗？</value></entry>
+  <entry><key>messages.identityimprove.postconnect.title</key><value>身份安全等级提升完成</value></entry>
+  <entry><key>messages.kicked.info</key><value>已被服务器踢出</value></entry>
+  <entry><key>messages.newserver.info</key><value>使用权限密钥</value></entry>
+  <entry><key>messages.newserver.text</key><value>这是刚配置的服务器，管理员权限尚未领取。\n请输入创建服务器时自动生成的权限密钥，以取得管理员权限。</value></entry>
+  <entry><key>messages.notification.info</key><value>已连接</value></entry>
+  <entry><key>messages.notification.text</key><value>当前连接：</value></entry>
+  <entry><key>messages.openlink.info</key><value>即将打开外部链接：%1$s\n\nTeamSpeak 无法核实网站内容，也不对其负责。访问陌生网站或下载来源不明的文件时请留意。</value></entry>
+  <entry><key>messages.openlink.title</key><value>打开外部链接</value></entry>
+  <entry><key>messages.openlink.warninfo</key><value>确定，不再显示</value></entry>
+  <entry><key>messages.permerror.text</key><value>权限错误</value></entry>
+  <entry><key>messages.poke.info</key><value>「%1$s」戳了你：%2$s</value></entry>
+  <entry><key>messages.poke.title</key><value>有人戳了你</value></entry>
+  <entry><key>messages.pwerror.text</key><value>密码错误</value></entry>
+  <entry><key>messages.request.doze.failed.all</key><value>未找到电池优化设置，即将打开系统设置</value></entry>
+  <entry><key>messages.request.doze.failed.manual</key><value>请在下一页将 TeamSpeak 3 设为不优化</value></entry>
+  <entry><key>messages.serverpermission.insufficient</key><value>服务器权限不足：\n</value></entry>
+  <entry><key>messages.serverpermission.text</key><value>服务器权限</value></entry>
+  <entry><key>messages.servershutdown.text</key><value>服务器已关闭</value></entry>
+  <entry><key>minute</key><value>分钟</value></entry>
+  <entry><key>minutes</key><value>分钟</value></entry>
+  <entry><key>mytsid.validationerror</key><value>服务器无法验证你的 myTeamSpeak 身份，部分 myTeamSpeak 服务不可用。</value></entry>
+  <entry><key>mytsid.validationerror.reconnect</key><value>可以尝试重新连接</value></entry>
+  <entry><key>mytsid.validationerror.serveroutdated</key><value>服务器版本过旧，请联系托管商更新。</value></entry>
+  <entry><key>network.airplane</key><value>飞行模式</value></entry>
+  <entry><key>network.airplane.text</key><value>设备处于飞行模式，当前无法连接</value></entry>
+  <entry><key>network.noconnection</key><value>连接错误</value></entry>
+  <entry><key>network.noconnection.text</key><value>当前没有可用的网络连接</value></entry>
+  <entry><key>notification.channel.description</key><value>用于显示当前已连接服务器的信息。</value></entry>
+  <entry><key>notification.channel.name.currentconnection</key><value>TeamSpeak 当前连接通知</value></entry>
+  <entry><key>notification.channel.name.securitylevel</key><value>TeamSpeak 安全等级通知</value></entry>
+  <entry><key>passworddialog.info</key><value>加入 %1$s</value></entry>
+  <entry><key>passworddialog.text</key><value>请输入 %1$s 的密码：</value></entry>
+  <entry><key>permission.readphonestate</key><value>读取手机状态</value></entry>
+  <entry><key>permission.recordaudio</key><value>录音</value></entry>
+  <entry><key>permission.writeexternalstorage</key><value>写入外部存储</value></entry>
+  <entry><key>permissions.declined.permanently.message</key><value>「%1$s」权限已被永久拒绝。应用需要此权限才能正常运行，请前往系统设置授予权限。</value></entry>
+  <entry><key>permissions.declined.permanently.title</key><value>权限已被永久拒绝</value></entry>
+  <entry><key>permissions.disclosure.microphone</key><value>连接到服务器时，TeamSpeak 会在后台采集音频，以便你：\n\n· 使用其他应用时继续语音聊天\n· 熄屏后保持连接\n· 使用悬浮按键发言按钮\n\n音频仅在以下情况下发送：\n· 语音活动检测到你正在说话\n· 你按下发言按钮\n\n随时断开与服务器的连接，即可停止后台采集。</value></entry>
+  <entry><key>permissions.disclosure.title</key><value>需要麦克风权限</value></entry>
+  <entry><key>permissions.missing.readphonestate</key><value>应用需要「读取手机状态」权限来识别通话状态、读取匿名设备信息和处理音频。应用不会拨打电话。</value></entry>
+  <entry><key>permissions.missing.recordaudio</key><value>连接到服务器后，TeamSpeak 会在后台采集音频，以便切换应用或熄屏时继续语音聊天。只有语音激活检测到你说话，或你按下发言按钮时，才会发送音频。</value></entry>
+  <entry><key>permissions.missing.title</key><value>缺少权限</value></entry>
+  <entry><key>permissions.missing.writeexternalstorage</key><value>应用需要「写入外部存储」权限来保存图片、声音和文本等数据。</value></entry>
+  <entry><key>privilegekey.error</key><value>权限密钥错误</value></entry>
+  <entry><key>privilegekey.error.text</key><value>权限密钥无效或已被使用。\n每个权限密钥只能使用一次。</value></entry>
+  <entry><key>query.notregistered.textprivate</key><value>此 ServerQuery 客户端尚未通过 servernotifyregister event=textprivate 注册私聊事件，消息未送达。</value></entry>
+  <entry><key>recoverykey.button.fallback</key><value>从本地恢复</value></entry>
+  <entry><key>recoverykey.copytoclipboard</key><value>复制到剪贴板</value></entry>
+  <entry><key>recoverykey.copytoclipboard.info</key><value>恢复密钥已复制到剪贴板</value></entry>
+  <entry><key>recoverykey.fallback.failed</key><value>无法启用本地恢复模式</value></entry>
+  <entry><key>recoverykey.fallback.infotext.long</key><value>如果已有一段时间没在这台设备上同步，部分云端项目可能会丢失。只有丢失恢复密钥时才应使用此方式。确定用本地项目覆盖所有云端项目吗？</value></entry>
+  <entry><key>recoverykey.fallback.infotext.short</key><value>本地恢复会用本地项目覆盖服务器上的全部项目</value></entry>
+  <entry><key>recoverykey.fallback.successful</key><value>已应用本地恢复模式</value></entry>
+  <entry><key>recoverykey.fallbackmode</key><value>本地恢复模式</value></entry>
+  <entry><key>recoverykey.footer.info</key><value>请妥善保存密钥，可存放在外置硬盘、U 盘或打印件中，并请勿对外公开。</value></entry>
+  <entry><key>recoverykey.header.info</key><value>这是用于加密数据的恢复密钥。\n忘记账号密码时，需要用它恢复数据。</value></entry>
+  <entry><key>recoverykey.request.error</key><value>无法获取恢复密钥（「%1$s」）\n请稍后重试</value></entry>
+  <entry><key>recoverykey.title</key><value>恢复密钥</value></entry>
+  <entry><key>register.accountcreated.titel</key><value>账号已创建</value></entry>
+  <entry><key>register.accountstatus</key><value>账号状态</value></entry>
+  <entry><key>register.emailpending</key><value>验证邮件已发送到「%1$s」。\n请查收邮件，并按提示完成 myTeamSpeak 账号注册。\n验证后点击「登录」。\n</value></entry>
+  <entry><key>register.error.critical</key><value>服务出现严重错误，请稍后重试</value></entry>
+  <entry><key>register.error.emailtaken</key><value>此邮箱已被使用。</value></entry>
+  <entry><key>register.error.invalidusername</key><value>用户名含有无效字符</value></entry>
+  <entry><key>register.error.shortpassword</key><value>密码过短</value></entry>
+  <entry><key>register.error.usernametaken</key><value>此用户名已被使用。</value></entry>
+  <entry><key>register.failed.title</key><value>创建账号失败</value></entry>
+  <entry><key>register.goodpassword</key><value>良好</value></entry>
+  <entry><key>register.incorrectdata</key><value>用户名或密码错误</value></entry>
+  <entry><key>register.invalidemail</key><value>邮箱地址无效</value></entry>
+  <entry><key>register.passworddonotmatch</key><value>两次输入的密码不一致</value></entry>
+  <entry><key>register.passwordfieldempty</key><value>请输入密码</value></entry>
+  <entry><key>register.passwordverify</key><value>确认密码</value></entry>
+  <entry><key>register.resendemail</key><value>重新发送验证邮件</value></entry>
+  <entry><key>register.strongpassword</key><value>强</value></entry>
+  <entry><key>register.syncexistingitem.label</key><value>同步现有项目</value></entry>
+  <entry><key>register.title</key><value>创建 myTeamSpeak 账号</value></entry>
+  <entry><key>register.useexistingaccount</key><value>使用现有账号</value></entry>
+  <entry><key>register.username</key><value>用户名</value></entry>
+  <entry><key>register.weakpassword</key><value>弱</value></entry>
+  <entry><key>requirespermission.bluetooth.message</key><value>要显示扬声器或耳机等蓝牙设备，请授予应用蓝牙权限。</value></entry>
+  <entry><key>requirespermission.bluetooth.title</key><value>需要蓝牙设备权限</value></entry>
+  <entry><key>second</key><value>秒</value></entry>
+  <entry><key>seconds</key><value>秒</value></entry>
+  <entry><key>securitylevel.canceled</key><value>已取消</value></entry>
+  <entry><key>securitylevel.content.deleted</key><value>身份不存在。</value></entry>
+  <entry><key>securitylevel.current</key><value>当前安全等级</value></entry>
+  <entry><key>securitylevel.current.improve</key><value>已有另一个身份正在提升安全等级。</value></entry>
+  <entry><key>securitylevel.doinbackground</key><value>在后台运行</value></entry>
+  <entry><key>securitylevel.done</key><value>完成</value></entry>
+  <entry><key>securitylevel.improved</key><value>安全等级已提升至 %1$s。</value></entry>
+  <entry><key>securitylevel.info.inimprove</key><value>此身份正在提升安全等级。</value></entry>
+  <entry><key>securitylevel.info.maxlevel</key><value>已达到移动端上限「%1$s」。要继续提升安全等级，请使用桌面客户端。</value></entry>
+  <entry><key>securitylevel.info.message</key><value>当前身份的安全等级不足，请将安全等级至少提升至 %1$s。</value></entry>
+  <entry><key>securitylevel.info.otherinimprove</key><value>身份 %1$s 正在提升安全等级</value></entry>
+  <entry><key>securitylevel.maxlevel</key><value>已达到移动端的安全等级上限。</value></entry>
+  <entry><key>securitylevel.maxlevel.toast</key><value>移动端安全等级上限为 %1$s。</value></entry>
+  <entry><key>securitylevel.notification.text</key><value>安全等级从 %1$s 提升至 %2$s</value></entry>
+  <entry><key>securitylevel.processing</key><value>正在处理</value></entry>
+  <entry><key>securitylevel.requested</key><value>目标安全等级</value></entry>
+  <entry><key>securitylevel.started</key><value>已开始</value></entry>
+  <entry><key>securitylevel.title</key><value>%1$s 的安全等级</value></entry>
+  <entry><key>securitylevel.title.deleted</key><value>安全等级</value></entry>
+  <entry><key>server.error.notreachable</key><value>无法连接服务器</value></entry>
+  <entry><key>server.license.commercial</key><value>商业许可证</value></entry>
+  <entry><key>server.license.default</key><value>默认许可证</value></entry>
+  <entry><key>server.license.gamer</key><value>玩家许可证</value></entry>
+  <entry><key>server.license.hoster</key><value>托管许可证</value></entry>
+  <entry><key>server.license.hoster.aal</key><value>激活许可证</value></entry>
+  <entry><key>server.license.hoster.athp</key><value>托管服务商许可证</value></entry>
+  <entry><key>server.license.hoster.npl</key><value>NPL 许可证</value></entry>
+  <entry><key>server.license.none</key><value>无效许可证</value></entry>
+  <entry><key>server.license.nonprofit</key><value>非营利许可证</value></entry>
+  <entry><key>server.license.offline</key><value>局域网许可证</value></entry>
+  <entry><key>server.license.sdk</key><value>SDK 许可证</value></entry>
+  <entry><key>server.license.sdk.offline</key><value>离线 SDK 许可证</value></entry>
+  <entry><key>server.license.sponsorship</key><value>赞助许可证</value></entry>
+  <entry><key>settings.agc</key><value>自动增益控制</value></entry>
+  <entry><key>settings.agc.text</key><value>自动调整语音增益</value></entry>
+  <entry><key>settings.agc.warn</key><value>该设置在下次建立连接时生效。</value></entry>
+  <entry><key>settings.android_overlay</key><value>使用悬浮发言按钮</value></entry>
+  <entry><key>settings.android_overlay.info</key><value>双击悬浮按钮后按住，即可拖到想要的位置。</value></entry>
+  <entry><key>settings.android_overlay.text</key><value>始终显示悬浮按钮</value></entry>
+  <entry><key>settings.audio.vad.level</key><value>激活阈值</value></entry>
+  <entry><key>settings.audio.vad.mode.automatic</key><value>自动</value></entry>
+  <entry><key>settings.audio.vad.mode.automatic.info</key><value>使用算法判断输入信号中是否有人声。</value></entry>
+  <entry><key>settings.audio.vad.mode.hybrid</key><value>混合</value></entry>
+  <entry><key>settings.audio.vad.mode.hybrid.info</key><value>结合音量门限和算法估计人声出现的概率。</value></entry>
+  <entry><key>settings.audio.vad.mode.volume_gate</key><value>音量门限</value></entry>
+  <entry><key>settings.audio.vad.mode.volume_gate.info</key><value>讲话音量达到设定阈值时开始发送。</value></entry>
+  <entry><key>settings.audiobackend</key><value>音频后端</value></entry>
+  <entry><key>settings.audiobackend.array</key><value>OpenSL,Java</value></entry>
+  <entry><key>settings.audiobackend.changed</key><value>音频后端已切换为 %1$s</value></entry>
+  <entry><key>settings.audiobackend.java</key><value>Java</value></entry>
+  <entry><key>settings.audiobackend.opensl</key><value>OpenSL</value></entry>
+  <entry><key>settings.audiosettings</key><value>音频设置</value></entry>
+  <entry><key>settings.audiosettings.text</key><value>高级音频设置</value></entry>
+  <entry><key>settings.autoupdatenickname</key><value>自动更新昵称</value></entry>
+  <entry><key>settings.autoupdatenickname.text</key><value>通过书签连接后修改昵称时，自动更新书签中的昵称</value></entry>
+  <entry><key>settings.avatarlimit</key><value>头像大小上限</value></entry>
+  <entry><key>settings.avatarlimit.text</key><value>使用移动网络时限制头像大小（KB）。需要服务器 3.0.7 或以上版本。</value></entry>
+  <entry><key>settings.badges</key><value>徽章</value></entry>
+  <entry><key>settings.badges.activebadges</key><value>正在展示的徽章</value></entry>
+  <entry><key>settings.badges.availablebadges</key><value>可用徽章</value></entry>
+  <entry><key>settings.badges.choosebadge</key><value>选择徽章</value></entry>
+  <entry><key>settings.badges.clear</key><value>清除徽章</value></entry>
+  <entry><key>settings.badges.configurefailedsyncinactive.info</key><value>徽章配置</value></entry>
+  <entry><key>settings.badges.configurefailedsyncinactive.text</key><value>启用同步后才可编辑徽章配置</value></entry>
+  <entry><key>settings.badges.error.alreadytaken</key><value>兑换码已被使用。</value></entry>
+  <entry><key>settings.badges.error.invalid</key><value>兑换码无效。</value></entry>
+  <entry><key>settings.badges.error.title</key><value>兑换失败</value></entry>
+  <entry><key>settings.badges.error.trylater</key><value>请稍后重试。</value></entry>
+  <entry><key>settings.badges.loading</key><value>正在验证兑换码……</value></entry>
+  <entry><key>settings.badges.noactivebadges</key><value>你尚未展示徽章</value></entry>
+  <entry><key>settings.badges.nobadges</key><value>你还没有徽章</value></entry>
+  <entry><key>settings.badges.redeembadgecode</key><value>兑换徽章</value></entry>
+  <entry><key>settings.badges.requestuserbadges</key><value>请求用户徽章</value></entry>
+  <entry><key>settings.badges.success.message</key><value>可在「正在展示的徽章」中更换展示的徽章。</value></entry>
+  <entry><key>settings.badges.success.title</key><value>兑换成功。</value></entry>
+  <entry><key>settings.batteryoptimizations.detailtext</key><value>打开系统的电池优化设置</value></entry>
+  <entry><key>settings.bt</key><value>使用蓝牙</value></entry>
+  <entry><key>settings.bt.text</key><value>有可用的蓝牙设备时尝试使用</value></entry>
+  <entry><key>settings.callmessage</key><value>离开留言</value></entry>
+  <entry><key>settings.callmessage.edittext</key><value>通话中</value></entry>
+  <entry><key>settings.callmessage.text</key><value>设置离开留言</value></entry>
+  <entry><key>settings.callstatus</key><value>通话时设为离开</value></entry>
+  <entry><key>settings.callstatus.text</key><value>打电话时显示离开留言</value></entry>
+  <entry><key>settings.channelheight</key><value>频道行高</value></entry>
+  <entry><key>settings.channelheight.text</key><value>设置频道列表的行距</value></entry>
+  <entry><key>settings.clientclick</key><value>长按用户</value></entry>
+  <entry><key>settings.clientclick.text</key><value>关闭此选项后可向左或向右拖动用户</value></entry>
+  <entry><key>settings.clientheight</key><value>用户行高</value></entry>
+  <entry><key>settings.clientheight.text</key><value>设置用户列表的行距</value></entry>
+  <entry><key>settings.debuglog</key><value>生成调试日志</value></entry>
+  <entry><key>settings.debuglog.disabled</key><value>调试日志已关闭</value></entry>
+  <entry><key>settings.debuglog.enabled</key><value>调试日志已启用</value></entry>
+  <entry><key>settings.debuglog.text</key><value>记录调试日志，可用下方的分享按钮导出。</value></entry>
+  <entry><key>settings.disconnectmessage</key><value>断开连接留言</value></entry>
+  <entry><key>settings.disconnectmessage.text</key><value>离开服务器时发送的消息</value></entry>
+  <entry><key>settings.flags</key><value>国家或地区旗帜</value></entry>
+  <entry><key>settings.flags.text</key><value>显示用户的国家或地区旗帜</value></entry>
+  <entry><key>settings.fullscreen</key><value>全屏</value></entry>
+  <entry><key>settings.fullscreen.text</key><value>需重启应用后生效</value></entry>
+  <entry><key>settings.handfree</key><value>免提</value></entry>
+  <entry><key>settings.handfree.text</key><value>使用扬声器播放声音</value></entry>
+  <entry><key>settings.handfree.warn</key><value>此设置对声音效果的影响因设备而异</value></entry>
+  <entry><key>settings.integrations</key><value>集成</value></entry>
+  <entry><key>settings.integrations.requestuserintegrations</key><value>请求用户集成</value></entry>
+  <entry><key>settings.keyselector.backbutton</key><value>返回键</value></entry>
+  <entry><key>settings.keyselector.camera</key><value>相机键</value></entry>
+  <entry><key>settings.keyselector.currenthotkey</key><value>当前快捷键：</value></entry>
+  <entry><key>settings.keyselector.headsetbutton</key><value>耳机按钮</value></entry>
+  <entry><key>settings.keyselector.info</key><value>按下要使用的按键或组合键。可用按键因设备而异。要停用快捷键，点「清除」后保存即可。</value></entry>
+  <entry><key>settings.keyselector.intercept</key><value>拦截按键事件</value></entry>
+  <entry><key>settings.keyselector.keyalreadyinuse</key><value>此快捷键已被使用</value></entry>
+  <entry><key>settings.keyselector.medianext</key><value>下一曲</value></entry>
+  <entry><key>settings.keyselector.mediaplay</key><value>播放</value></entry>
+  <entry><key>settings.keyselector.mediaprevious</key><value>上一曲</value></entry>
+  <entry><key>settings.keyselector.mediastop</key><value>停止</value></entry>
+  <entry><key>settings.keyselector.volumedown</key><value>降低音量</value></entry>
+  <entry><key>settings.keyselector.volumeup</key><value>提高音量</value></entry>
+  <entry><key>settings.language</key><value>语言</value></entry>
+  <entry><key>settings.language.text</key><value>选择界面语言</value></entry>
+  <entry><key>settings.mutemic</key><value>麦克风静音键</value></entry>
+  <entry><key>settings.mutemic.text</key><value>设置用于静音麦克风的实体按键</value></entry>
+  <entry><key>settings.proximity</key><value>距离传感器</value></entry>
+  <entry><key>settings.proximity.text</key><value>通过距离传感器关闭屏幕</value></entry>
+  <entry><key>settings.ptt</key><value>使用按键发言</value></entry>
+  <entry><key>settings.ptt.text</key><value>启用按键发言</value></entry>
+  <entry><key>settings.pttbsize.text</key><value>放大发言按钮</value></entry>
+  <entry><key>settings.pttkey</key><value>按键发言快捷键</value></entry>
+  <entry><key>settings.pttkey.text</key><value>设置用于按键发言的实体按键</value></entry>
+  <entry><key>settings.reconnect.interval</key><value>重连间隔</value></entry>
+  <entry><key>settings.reconnect.interval.text</key><value>间隔（秒，至少 1 秒）</value></entry>
+  <entry><key>settings.reconnect.limit</key><value>重连次数</value></entry>
+  <entry><key>settings.reconnect.limit.text</key><value>重试次数（0 表示关闭重连）</value></entry>
+  <entry><key>settings.resetconfirm</key><value>重置确认提示</value></entry>
+  <entry><key>settings.resetconfirm.message</key><value>已重置所有确认提示</value></entry>
+  <entry><key>settings.resetconfirm.text</key><value>恢复频道人数已满和打开外部链接时的确认提示</value></entry>
+  <entry><key>settings.screenrotation</key><value>屏幕方向</value></entry>
+  <entry><key>settings.screenrotation.array</key><value>自动,竖屏,横屏</value></entry>
+  <entry><key>settings.screenrotation.text</key><value>选择屏幕方向</value></entry>
+  <entry><key>settings.seperator</key><value>横向分隔线</value></entry>
+  <entry><key>settings.seperator.text</key><value>显示横向分隔线</value></entry>
+  <entry><key>settings.sharelogfile</key><value>分享日志</value></entry>
+  <entry><key>settings.sharelogfile.copied</key><value>日志已复制到剪贴板</value></entry>
+  <entry><key>settings.sharelogfile.copy</key><value>复制到剪贴板</value></entry>
+  <entry><key>settings.sharelogfile.nofiles</key><value>暂无日志文件，请先启用「生成调试日志」。</value></entry>
+  <entry><key>settings.sharelogfile.share</key><value>分享</value></entry>
+  <entry><key>settings.sharelogfile.text</key><value>分享最近的调试日志</value></entry>
+  <entry><key>settings.soundpack</key><value>提示音包</value></entry>
+  <entry><key>settings.soundpack.text</key><value>选择要使用的提示音包</value></entry>
+  <entry><key>settings.spacer.audio</key><value>音频</value></entry>
+  <entry><key>settings.spacer.call</key><value>通话</value></entry>
+  <entry><key>settings.spacer.gui</key><value>界面</value></entry>
+  <entry><key>settings.spacer.sync</key><value>myTeamSpeak</value></entry>
+  <entry><key>settings.spacer.system</key><value>系统</value></entry>
+  <entry><key>settings.subscribemode</key><value>订阅模式</value></entry>
+  <entry><key>settings.sync</key><value>同步</value></entry>
+  <entry><key>settings.sync.account</key><value>账号</value></entry>
+  <entry><key>settings.sync.active.info</key><value>启用后可同步书签、身份和文件夹</value></entry>
+  <entry><key>settings.sync.active.text</key><value>同步已启用</value></entry>
+  <entry><key>settings.sync.changeemail</key><value>修改邮箱</value></entry>
+  <entry><key>settings.sync.changeemail.error</key><value>邮箱或密码无效</value></entry>
+  <entry><key>settings.sync.changepass</key><value>修改密码</value></entry>
+  <entry><key>settings.sync.changeusername</key><value>修改用户名</value></entry>
+  <entry><key>settings.sync.currentpassword</key><value>当前密码</value></entry>
+  <entry><key>settings.sync.emailchange.error.title</key><value>修改邮箱失败</value></entry>
+  <entry><key>settings.sync.emailchange.successful</key><value>邮箱已修改</value></entry>
+  <entry><key>settings.sync.error.info</key><value>配置出现严重错误。请联系支持团队，说明原生库初始化失败。</value></entry>
+  <entry><key>settings.sync.forcesync</key><value>立即同步</value></entry>
+  <entry><key>settings.sync.limits.description</key><value>书签：%1$s/%2$s\n文件夹：%3$s/%4$s\n身份：%5$s/%6$s</value></entry>
+  <entry><key>settings.sync.limits.label</key><value>容量上限</value></entry>
+  <entry><key>settings.sync.loggedin</key><value>已登录</value></entry>
+  <entry><key>settings.sync.loggedout</key><value>已退出登录</value></entry>
+  <entry><key>settings.sync.logout</key><value>退出登录</value></entry>
+  <entry><key>settings.sync.newemail</key><value>新邮箱</value></entry>
+  <entry><key>settings.sync.newpassword</key><value>新密码</value></entry>
+  <entry><key>settings.sync.newusername</key><value>新用户名</value></entry>
+  <entry><key>settings.sync.offline</key><value>离线</value></entry>
+  <entry><key>settings.sync.passwordchange.error.title</key><value>修改密码失败</value></entry>
+  <entry><key>settings.sync.passwordchange.successful</key><value>密码已修改</value></entry>
+  <entry><key>settings.sync.requestrecoverykey</key><value>申请恢复密钥</value></entry>
+  <entry><key>settings.sync.requestrecoverykey.info</key><value>申请新的恢复密钥，用于在忘记账号密码时恢复数据</value></entry>
+  <entry><key>settings.sync.syncbydefault</key><value>默认同步</value></entry>
+  <entry><key>settings.sync.syncbydefault.info</key><value>启用后自动同步新建项目</value></entry>
+  <entry><key>settings.sync.userchange.error.title</key><value>修改用户名失败</value></entry>
+  <entry><key>settings.sync.userchange.successful</key><value>用户名已修改</value></entry>
+  <entry><key>settings.sync.userecoverykey</key><value>使用恢复密钥</value></entry>
+  <entry><key>settings.sync.userecoverykey.info</key><value>无法解密你的数据</value></entry>
+  <entry><key>settings.talknotification</key><value>发言通知</value></entry>
+  <entry><key>settings.talknotification.text</key><value>发言时在通知栏显示图标，设备待机时点亮通知灯。</value></entry>
+  <entry><key>settings.usermetrics</key><value>使用统计</value></entry>
+  <entry><key>settings.usermetrics.text</key><value>统计数据将匿名发送</value></entry>
+  <entry><key>settings.val</key><value>语音活动检测</value></entry>
+  <entry><key>settings.val.text</key><value>设置语音活动检测的模式和阈值</value></entry>
+  <entry><key>settings.vibrate</key><value>振动</value></entry>
+  <entry><key>settings.vibrate.chat</key><value>收到新私聊消息</value></entry>
+  <entry><key>settings.vibrate.chatnew</key><value>发起新私聊</value></entry>
+  <entry><key>settings.vibrate.poke</key><value>有人戳一下</value></entry>
+  <entry><key>settings.vibrate.text</key><value>选择触发振动的事件</value></entry>
+  <entry><key>settings.vibrate.text2</key><value>振动事件：</value></entry>
+  <entry><key>settings.volume_modifier</key><value>语音音量</value></entry>
+  <entry><key>settings.volume_modifier.text</key><value>以分贝为单位调节整体语音音量</value></entry>
+  <entry><key>settings.warning</key><value>警告</value></entry>
+  <entry><key>settings.whisper</key><value>悄悄话</value></entry>
+  <entry><key>settings.whisper.array</key><value>按联系人设置\,否则允许,按联系人设置\,否则拒绝,拒绝所有人</value></entry>
+  <entry><key>settings.whisper.text</key><value>设置收到悄悄话时的处理方式</value></entry>
+  <entry><key>sync.error.invalidencryption.description</key><value>无法解密你的数据，可能是因为重置了密码。请输入恢复密钥来恢复数据。</value></entry>
+  <entry><key>sync.error.invalidencryptionkey</key><value>恢复密钥无效</value></entry>
+  <entry><key>sync.error.overlimit.description</key><value>执行此操作会超过账号容量上限。请在设置里查看容量，删除一些项目或将它们移到本地后再试。</value></entry>
+  <entry><key>sync.error.overlimit.label</key><value>myTeamSpeak 存储空间已满</value></entry>
+  <entry><key>sync.import.legacydata.errortobig.description</key><value>项目数量超过 myTeamSpeak 账号的容量上限，已导入到本地。将项目移到同步存储后仍可同步。</value></entry>
+  <entry><key>sync.import.legacydata.errortobig.label</key><value>存储位置已更改</value></entry>
+  <entry><key>sync.notificationerror.loginfailed</key><value>无法连接到 myTeamSpeak 账号</value></entry>
+  <entry><key>sync.notificationerror.title</key><value>myTeamSpeak 通知</value></entry>
+  <entry><key>sync.resetpassword</key><value>重置密码</value></entry>
+  <entry><key>sync.server.offline</key><value>无法连接服务器</value></entry>
+  <entry><key>sync.userecoverykey.successful</key><value>恢复密钥已应用</value></entry>
+  <entry><key>synchronized</key><value>已同步</value></entry>
+  <entry><key>temppass.create.channel</key><value>频道：</value></entry>
+  <entry><key>temppass.create.description</key><value>描述：</value></entry>
+  <entry><key>temppass.create.duration</key><value>有效时长：</value></entry>
+  <entry><key>temppass.create.duration.array</key><value>天,小时,分钟</value></entry>
+  <entry><key>temppass.create.notarget</key><value>无目标频道</value></entry>
+  <entry><key>temppass.create.password</key><value>密码：</value></entry>
+  <entry><key>temppass.entry.text</key><value>密码：%1$s</value></entry>
+  <entry><key>temppass.entry.until</key><value>有效期至：%1$s</value></entry>
+  <entry><key>temppass.info.button.share</key><value>分享</value></entry>
+  <entry><key>temppass.info.button.share.description</key><value>邀请你加入 %1$s！\n\nts3server://%2$s?password=%3$s\n\nhttp://www.teamspeak.com/invite/%2$s/?password=%3$s\n\n可在 http://www.teamspeak.com/ 免费下载 TeamSpeak 3。</value></entry>
+  <entry><key>temppass.info.button.share.title</key><value>TeamSpeak 3 临时密码</value></entry>
+  <entry><key>temppass.info.channel</key><value>频道：</value></entry>
+  <entry><key>temppass.info.channelpassword</key><value>频道密码：</value></entry>
+  <entry><key>temppass.info.creator</key><value>创建者：</value></entry>
+  <entry><key>temppass.info.description</key><value>描述：</value></entry>
+  <entry><key>temppass.info.password</key><value>密码：</value></entry>
+  <entry><key>temppass.info.valid</key><value>有效期：</value></entry>
+  <entry><key>temppass.title</key><value>临时密码</value></entry>
+  <entry><key>temppw.channel.notexisting</key><value>频道已不存在！</value></entry>
+  <entry><key>tsdns.error</key><value>TSDNS 错误</value></entry>
+  <entry><key>tsdns.error.text</key><value>无法解析主机名</value></entry>
+  <entry><key>update.button.changelog</key><value>查看当前更新日志</value></entry>
+  <entry><key>update.button.update</key><value>开始更新</value></entry>
+  <entry><key>update.info</key><value>更新</value></entry>
+  <entry><key>update.info.text</key><value>有可用更新</value></entry>
+  <entry><key>virtualservereditdialog.dialog.info</key><value>已选择「弹窗后退出」（MODALQUIT）</value></entry>
+  <entry><key>virtualservereditdialog.dialog.text</key><value>启用后，用户看到提示即会断开连接，无法进入服务器。</value></entry>
+  <entry><key>virtualservereditdialog.editserverintegrations</key><value>服务器集成</value></entry>
+  <entry><key>virtualservereditdialog.hmessage</key><value>服务器消息</value></entry>
+  <entry><key>virtualservereditdialog.hmessage.array</key><value>无消息（NONE）,在日志中显示（LOG）,显示弹窗（MODAL）,弹窗后退出（MODALQUIT）</value></entry>
+  <entry><key>virtualservereditdialog.name</key><value>服务器名称</value></entry>
+  <entry><key>virtualservereditdialog.password</key><value>服务器密码</value></entry>
+  <entry><key>virtualservereditdialog.servernicknames</key><value>服务器昵称（每行一个）</value></entry>
+  <entry><key>virtualservereditdialog.wmessage</key><value>欢迎消息</value></entry>
+  <entry><key>year</key><value>年</value></entry>
+  <entry><key>years</key><value>年</value></entry>
+</language>
