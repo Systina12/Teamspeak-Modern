@@ -28,16 +28,16 @@ import static dev.aya.teamspeakmodern.TeamSpeakStyle.text;
 abstract class SettingsDialog {
     final TeamSpeakStyle style;
     final LinearLayout panel;
-    final boolean zh;
+    final ModuleStrings strings;
     private final Dialog dialog;
     private final TextView title;
     private final TextView footerNote;
     private final Button reset;
     private final Button done;
 
-    SettingsDialog(Context context, TeamSpeakStyle style, String english, String chinese) {
+    SettingsDialog(Context context, TeamSpeakStyle style, String titleKey) {
         this.style = style;
-        zh = Appearance.chineseUi(context);
+        strings = style.strings();
         dialog = new Dialog(context, android.R.style.Theme_Material_Dialog_NoActionBar);
 
         ScrollView scroll = new ScrollView(context);
@@ -47,20 +47,20 @@ abstract class SettingsDialog {
         scroll.addView(panel);
         dialog.setContentView(scroll);
 
-        title = addHeading(zh ? chinese : english);
+        title = addHeading(strings.text(titleKey));
 
         footerNote = new TextView(context);
         footerNote.setVisibility(View.GONE);
         pad(footerNote, 8, 4);
 
         reset = new Button(context);
-        reset.setText(zh ? "恢复默认" : "Reset");
+        reset.setText(strings.text("common.reset"));
         reset.setAllCaps(false);
         pad(reset, 16, 0);
         reset.setOnClickListener(view -> onReset());
 
         done = new Button(context);
-        done.setText(zh ? "完成" : "Done");
+        done.setText(strings.text("common.done"));
         done.setAllCaps(false);
         pad(done, 20, 0);
         done.setOnClickListener(view -> dialog.dismiss());

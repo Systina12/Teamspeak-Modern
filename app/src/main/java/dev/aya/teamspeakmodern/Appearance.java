@@ -1,6 +1,5 @@
 package dev.aya.teamspeakmodern;
 
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 
@@ -14,95 +13,79 @@ final class Appearance {
     static final int CHAT_SCALE_DEFAULT = 100;
 
     enum Mode {
-        LIGHT("light", "Light", "亮色"),
-        DARK("dark", "Dark", "深色"),
-        OLED("oled", "OLED", "OLED 纯黑");
+        LIGHT("light"),
+        DARK("dark"),
+        OLED("oled");
 
         final String key;
-        final String english;
-        final String chinese;
 
-        Mode(String key, String english, String chinese) {
+        Mode(String key) {
             this.key = key;
-            this.english = english;
-            this.chinese = chinese;
         }
 
-        String label(boolean chineseUi) {
-            return chineseUi ? chinese : english;
+        String label(ModuleStrings strings) {
+            return strings.text("appearance.mode." + key);
         }
     }
 
     enum Theme {
-        MATERIAL_3("material3", "Material 3", "Material 3", 22),
-        TEAMSPEAK_BLUE("teamspeak_blue", "TeamSpeak Blue", "TeamSpeak 蓝", 16),
-        GRAPHITE("graphite", "Graphite", "石墨", 10),
-        EMERALD("emerald", "Emerald", "翡翠绿", 18),
-        ROSE("rose", "Rose", "玫瑰绯", 18),
-        CATPPUCCIN("catppuccin", "Catppuccin", "柔雾紫", 20),
-        AMBER("amber", "Amber", "琥珀金", 16);
+        MATERIAL_3("material3", 22),
+        TEAMSPEAK_BLUE("teamspeak_blue", 16),
+        GRAPHITE("graphite", 10),
+        EMERALD("emerald", 18),
+        ROSE("rose", 18),
+        CATPPUCCIN("catppuccin", 20),
+        AMBER("amber", 16);
 
         final String key;
-        final String english;
-        final String chinese;
         final int radius;
 
-        Theme(String key, String english, String chinese, int radius) {
+        Theme(String key, int radius) {
             this.key = key;
-            this.english = english;
-            this.chinese = chinese;
             this.radius = radius;
         }
 
-        String label(boolean chineseUi) {
-            return chineseUi ? chinese : english;
+        String label(ModuleStrings strings) {
+            return strings.text("appearance.theme." + key);
         }
     }
 
     enum CornerStyle {
-        THEME("theme", "Theme", "跟随主题", -1),
-        SHARP("sharp", "Sharp", "方正", 8),
-        STANDARD("standard", "Standard", "标准", 16),
-        ROUNDED("rounded", "Rounded", "圆润", 24);
+        THEME("theme", -1),
+        SHARP("sharp", 8),
+        STANDARD("standard", 16),
+        ROUNDED("rounded", 24);
 
         final String key;
-        final String english;
-        final String chinese;
         final int radius;
 
-        CornerStyle(String key, String english, String chinese, int radius) {
+        CornerStyle(String key, int radius) {
             this.key = key;
-            this.english = english;
-            this.chinese = chinese;
             this.radius = radius;
         }
 
-        String label(boolean chineseUi) {
-            return chineseUi ? chinese : english;
+        String label(ModuleStrings strings) {
+            return strings.text("appearance.corner." + key);
         }
     }
 
     enum Density {
-        COMPACT("compact", "Compact", "紧凑", 0.86f, -1),
-        STANDARD("standard", "Standard", "标准", 1.0f, 0),
-        COMFORTABLE("comfortable", "Comfortable", "舒适", 1.14f, 1);
+        COMPACT("compact", 0.86f, -1),
+        STANDARD("standard", 1.0f, 0),
+        COMFORTABLE("comfortable", 1.14f, 1);
 
         final String key;
-        final String english;
-        final String chinese;
         final float scale;
         final int textDelta;
 
-        Density(String key, String english, String chinese, float scale, int textDelta) {
+        Density(String key, float scale, int textDelta) {
             this.key = key;
-            this.english = english;
-            this.chinese = chinese;
             this.scale = scale;
             this.textDelta = textDelta;
         }
 
-        String label(boolean chineseUi) {
-            return chineseUi ? chinese : english;
+        String label(ModuleStrings strings) {
+            return strings.text("appearance.density." + key);
         }
 
         int scaleDp(int baseDp) {
@@ -111,22 +94,18 @@ final class Appearance {
     }
 
     enum BubbleStyle {
-        MODERN("modern", "Chat bubbles", "对话气泡"),
-        ROUNDED("rounded", "Uniform", "统一圆角"),
-        FLAT("flat", "Outlined", "极简描边");
+        MODERN("modern"),
+        ROUNDED("rounded"),
+        FLAT("flat");
 
         final String key;
-        final String english;
-        final String chinese;
 
-        BubbleStyle(String key, String english, String chinese) {
+        BubbleStyle(String key) {
             this.key = key;
-            this.english = english;
-            this.chinese = chinese;
         }
 
-        String label(boolean chineseUi) {
-            return chineseUi ? chinese : english;
+        String label(ModuleStrings strings) {
+            return strings.text("appearance.bubble." + key);
         }
     }
 
@@ -247,18 +226,12 @@ final class Appearance {
                 .apply();
     }
 
-    String summary(Context context) {
-        Configuration configuration = context.getResources().getConfiguration();
-        boolean chineseUi = chineseUi(context);
-        String effective = effectiveMode(configuration).label(chineseUi);
-        String system = followSystem ? (chineseUi ? "跟随系统 · " : "System · ") : "";
+    String summary(Configuration configuration, ModuleStrings strings) {
+        String effective = effectiveMode(configuration).label(strings);
+        String modeSummary = followSystem ? strings.text("appearance.summary_system", effective) : effective;
         String accentSuffix = customAccent != 0
                 ? " · " + formatHexColor(customAccent) : "";
-        return theme.label(chineseUi) + " · " + system + effective + accentSuffix;
-    }
-
-    static boolean chineseUi(Context context) {
-        return "zh".equals(context.getResources().getConfiguration().getLocales().get(0).getLanguage());
+        return theme.label(strings) + " · " + modeSummary + accentSuffix;
     }
 
     private static Mode findMode(String key) {

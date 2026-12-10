@@ -34,7 +34,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHookZygoteInit {
-    static final String VERSION_NAME = "0.7.7";
+    static final String VERSION_NAME = "0.7.8";
     private static final String PTT_CANCEL_EVENT = "teamspeakModernPttCancelEvent";
 
     private String modulePath;
@@ -60,8 +60,8 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHoo
                         long version = Build.VERSION.SDK_INT >= 28
                                 ? info.getLongVersionCode() : info.versionCode;
                         if (version == Target.VERSION) {
-                            LanguagePacks.install(pkg.classLoader, modulePath);
-                            TeamSpeakStyle style = new TeamSpeakStyle(context);
+                            ModuleStrings strings = LanguagePacks.install(pkg.classLoader, modulePath);
+                            TeamSpeakStyle style = new TeamSpeakStyle(context, strings);
                             install(pkg.classLoader, style);
                             ((Application) param.thisObject).registerComponentCallbacks(new ComponentCallbacks() {
                                 @Override
@@ -152,18 +152,18 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHoo
             protected void afterHookedMethod(MethodHookParam param) {
                 LinearLayout list = (LinearLayout) XposedHelpers.getObjectField(param.thisObject, "a1");
                 Context context = list.getContext();
-                boolean zh = Appearance.chineseUi(context);
+                ModuleStrings strings = style.strings();
                 SettingsDialog.Entry appearance = new SettingsDialog.Entry(context,
-                        zh ? "界面外观" : "Appearance",
-                        () -> style.appearance().summary(context),
+                        strings.text("appearance.title"),
+                        () -> style.appearance().summary(context.getResources().getConfiguration(), strings),
                         () -> new AppearanceDialog(context, style).show());
                 SettingsDialog.Entry ptt = new SettingsDialog.Entry(context,
-                        zh ? "PTT 与按钮大小" : "PTT and button sizes",
-                        () -> PttSettingsDialog.summary(context, style.pttSettings()),
+                        strings.text("ptt.title"),
+                        () -> PttSettingsDialog.summary(strings, style.pttSettings()),
                         () -> new PttSettingsDialog(context, style).show());
                 SettingsDialog.Entry audio = new SettingsDialog.Entry(context,
-                        zh ? "音频处理" : "Audio processing",
-                        () -> zh ? "回声消除与麦克风降噪" : "Echo cancellation and microphone noise suppression",
+                        strings.text("audio.title"),
+                        () -> strings.text("audio.summary"),
                         () -> new AudioProcessingDialog(context, style).show());
 
                 addSettingsEntry(list, style, appearance, 0, 12, 4);

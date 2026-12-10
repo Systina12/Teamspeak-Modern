@@ -11,20 +11,16 @@ import android.graphics.drawable.Drawable;
 
 final class PttButton {
     enum Style {
-        CURRENT("current", "Current style", "当前样式"),
-        MICROPHONE("microphone", "Round microphone", "圆形麦克风"),
-        TEXT("text", "PTT text pill", "PTT 文字胶囊"),
-        OUTLINE_RING("outline_ring", "Minimal ring", "极简圆环"),
-        ROUNDED_SQUARE("rounded_square", "Rounded square", "圆角方形");
+        CURRENT("current"),
+        MICROPHONE("microphone"),
+        TEXT("text"),
+        OUTLINE_RING("outline_ring"),
+        ROUNDED_SQUARE("rounded_square");
 
         final String key;
-        private final String english;
-        private final String chinese;
 
-        Style(String key, String english, String chinese) {
+        Style(String key) {
             this.key = key;
-            this.english = english;
-            this.chinese = chinese;
         }
 
         static Style fromKey(String key) {
@@ -36,8 +32,8 @@ final class PttButton {
             return CURRENT;
         }
 
-        String label(boolean chineseUi) {
-            return chineseUi ? chinese : english;
+        String label(ModuleStrings strings) {
+            return strings.text("ptt.style." + key);
         }
     }
 

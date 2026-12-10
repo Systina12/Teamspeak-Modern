@@ -70,7 +70,7 @@ final class AppearanceDialog extends SettingsDialog {
     private boolean draggingScale;
 
     AppearanceDialog(Context context, TeamSpeakStyle style) {
-        super(context, style, "Appearance", "界面外观");
+        super(context, style, "appearance.title");
         Appearance current = style.appearance();
         selectedCustomAccent = current.customAccent;
         selectedCorner = current.cornerStyle;
@@ -83,35 +83,35 @@ final class AppearanceDialog extends SettingsDialog {
         previewSize.bottomMargin = dp(preview, 8);
         panel.addView(preview, previewSize);
 
-        follow = makeSwitch(context, zh ? "跟随系统深色模式" : "Follow system dark mode",
+        follow = makeSwitch(context, strings.text("appearance.follow_system"),
                 current.followSystem);
         panel.addView(follow);
 
         oledWhenDark = makeSwitch(context,
-                zh ? "系统深色时使用 OLED 纯黑" : "Use OLED black in dark mode",
+                strings.text("appearance.oled_when_dark"),
                 current.oledWhenDark);
         panel.addView(oledWhenDark);
 
-        modeHeader = addHeading(zh ? "显示模式" : "Display mode");
+        modeHeader = addHeading(strings.text("appearance.mode"));
         modes = new RadioGroup(context);
         panel.addView(modes);
         for (Appearance.Mode mode : Appearance.Mode.values()) {
-            addOption(modes, mode.label(zh), mode == current.mode);
+            addOption(modes, mode.label(strings), mode == current.mode);
         }
 
         oledBorders = makeSwitch(context,
-                zh ? "OLED 卡片与区域描边" : "OLED card and bar borders",
+                strings.text("appearance.oled_borders"),
                 current.oledBorders);
         panel.addView(oledBorders);
 
-        themeHeader = addHeading(zh ? "主题" : "Theme");
+        themeHeader = addHeading(strings.text("appearance.theme"));
         themes = new RadioGroup(context);
         panel.addView(themes);
         for (Appearance.Theme theme : Appearance.Theme.values()) {
-            addOption(themes, theme.label(zh), theme == current.theme);
+            addOption(themes, theme.label(strings), theme == current.theme);
         }
 
-        accentHeader = addHeading(zh ? "自定义强调色" : "Custom accent color");
+        accentHeader = addHeading(strings.text("appearance.accent"));
         accentSwatches = new LinearLayout(context);
         accentSwatches.setOrientation(LinearLayout.HORIZONTAL);
         accentSwatches.setGravity(Gravity.CENTER_VERTICAL);
@@ -137,7 +137,7 @@ final class AppearanceDialog extends SettingsDialog {
         hexInput.setSingleLine(true);
         hexInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         hexInput.setFilters(new InputFilter[]{new InputFilter.LengthFilter(7)});
-        hexInput.setHint(zh ? "Hex 色值，如 #3B82F6（留空跟随主题）" : "Hex color, e.g. #3B82F6");
+        hexInput.setHint(strings.text("appearance.accent_hint"));
         hexInput.setTextSize(14);
         hexInput.setMinHeight(dp(hexInput, 44));
         pad(hexInput, 12, 6);
@@ -145,7 +145,7 @@ final class AppearanceDialog extends SettingsDialog {
         hexRow.addView(hexInput, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         hexApply = new Button(context);
-        hexApply.setText(zh ? "应用" : "Apply");
+        hexApply.setText(strings.text("common.apply"));
         hexApply.setAllCaps(false);
         pad(hexApply, 14, 0);
         LinearLayout.LayoutParams applySize = new LinearLayout.LayoutParams(
@@ -155,30 +155,30 @@ final class AppearanceDialog extends SettingsDialog {
         hexRow.addView(hexApply, applySize);
         panel.addView(hexRow);
 
-        cornerHeader = addHeading(zh ? "圆角风格" : "Corner radius");
+        cornerHeader = addHeading(strings.text("appearance.corner"));
         cornerRow = new ChipRow(context);
         for (Appearance.CornerStyle option : Appearance.CornerStyle.values()) {
-            cornerRow.addChip(option.label(zh), () -> {
+            cornerRow.addChip(option.label(strings), () -> {
                 selectedCorner = option;
                 save();
             });
         }
         panel.addView(cornerRow);
 
-        densityHeader = addHeading(zh ? "界面紧凑度" : "Interface density");
+        densityHeader = addHeading(strings.text("appearance.density"));
         densityRow = new ChipRow(context);
         for (Appearance.Density option : Appearance.Density.values()) {
-            densityRow.addChip(option.label(zh), () -> {
+            densityRow.addChip(option.label(strings), () -> {
                 selectedDensity = option;
                 save();
             });
         }
         panel.addView(densityRow);
 
-        bubbleHeader = addHeading(zh ? "聊天气泡样式" : "Chat bubble style");
+        bubbleHeader = addHeading(strings.text("appearance.bubble"));
         bubbleRow = new ChipRow(context);
         for (Appearance.BubbleStyle option : Appearance.BubbleStyle.values()) {
-            bubbleRow.addChip(option.label(zh), () -> {
+            bubbleRow.addChip(option.label(strings), () -> {
                 selectedBubble = option;
                 save();
             });
@@ -198,7 +198,7 @@ final class AppearanceDialog extends SettingsDialog {
         panel.addView(chatScaleSlider);
         updateChatScaleLabel();
 
-        setFooterNote("TeamSpeak Modern " + TeamSpeakModule.VERSION_NAME);
+        setFooterNote(strings.text("common.version", TeamSpeakModule.VERSION_NAME));
 
         follow.setOnCheckedChangeListener((button, checked) -> save());
         oledWhenDark.setOnCheckedChangeListener((button, checked) -> save());
@@ -285,7 +285,7 @@ final class AppearanceDialog extends SettingsDialog {
         }
         int parsed = Appearance.parseHexColor(raw);
         if (parsed == 0) {
-            hexInput.setError(zh ? "请输入 6 位十六进制颜色，如 #3B82F6" : "Enter 6-digit hex, e.g. #3B82F6");
+            hexInput.setError(strings.text("appearance.accent_error"));
             return;
         }
         hexInput.setError(null);
@@ -299,7 +299,7 @@ final class AppearanceDialog extends SettingsDialog {
     }
 
     private void updateChatScaleLabel() {
-        chatScaleLabel.setText((zh ? "聊天消息字号  " : "Chat text size  ") + chatScalePercent() + "%");
+        chatScaleLabel.setText(strings.text("appearance.chat_text_size", chatScalePercent()));
     }
 
     private Appearance buildSelection() {
@@ -437,7 +437,7 @@ final class AppearanceDialog extends SettingsDialog {
             setClickable(true);
             setFocusable(true);
             setContentDescription(preset == 0
-                    ? (zh ? "跟随主题默认强调色" : "Theme default accent")
+                    ? strings.text("appearance.accent_theme")
                     : Appearance.formatHexColor(preset));
         }
 
@@ -485,18 +485,18 @@ final class AppearanceDialog extends SettingsDialog {
             pad(this, 12, 10);
 
             channelTitle = new TextView(context);
-            channelTitle.setText(zh ? "# 语音大厅 · 实时预览" : "# Voice Lobby · Preview");
+            channelTitle.setText(strings.text("appearance.preview_channel"));
             addView(channelTitle);
 
             incomingBubble = new TextView(context);
-            incomingBubble.setText(zh ? "Alice：麦很清晰，准备开麦！" : "Alice: Mic sounds crisp!");
+            incomingBubble.setText(strings.text("appearance.preview_incoming"));
             LinearLayout.LayoutParams inParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             inParams.topMargin = dp(incomingBubble, 6);
             addView(incomingBubble, inParams);
 
             outgoingBubble = new TextView(context);
-            outgoingBubble.setText(zh ? "收到，马上进频道" : "On my way!");
+            outgoingBubble.setText(strings.text("appearance.preview_outgoing"));
             LinearLayout.LayoutParams outParams = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             outParams.gravity = Gravity.END;

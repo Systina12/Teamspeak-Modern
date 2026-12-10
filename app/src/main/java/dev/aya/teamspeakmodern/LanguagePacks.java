@@ -8,6 +8,8 @@ import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 
+import org.xmlpull.v1.XmlPullParserException;
+
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -28,22 +30,25 @@ final class LanguagePacks {
     private static final Pattern NAME = Pattern.compile("<lng>([^<]+)</lng>");
 
     private final Map<String, Pack> packs;
+    private final ModuleStrings strings;
     private String selectedTag;
 
-    private LanguagePacks(Map<String, Pack> packs) {
+    private LanguagePacks(Map<String, Pack> packs, ModuleStrings strings) {
         this.packs = packs;
+        this.strings = strings;
     }
 
-    static void install(ClassLoader loader, String modulePath) {
-        Map<String, Pack> packs = readPacks(modulePath);
-        if (!packs.isEmpty()) {
-            new LanguagePacks(packs).hook(loader);
-        }
+    static ModuleStrings install(ClassLoader loader, String modulePath) {
+        ModuleStrings strings = new ModuleStrings();
+        Map<String, Pack> packs = readPacks(modulePath, strings);
+        new LanguagePacks(packs, strings).hook(loader);
+        return strings;
     }
 
-    private static Map<String, Pack> readPacks(String modulePath) {
+    private static Map<String, Pack> readPacks(String modulePath, ModuleStrings strings) {
         Map<String, Pack> packs = new TreeMap<>();
         try (ZipFile apk = new ZipFile(modulePath)) {
+            strings.load(apk);
             for (ZipEntry entry : Collections.list(apk.entries())) {
                 Matcher file = ASSET.matcher(entry.getName());
                 if (!file.matches()) {
@@ -64,7 +69,7 @@ final class LanguagePacks {
                     packs.put(file.group(1), new Pack(name.group(1), xml.toString()));
                 }
             }
-        } catch (IOException error) {
+        } catch (IOException | XmlPullParserException error) {
             XposedBridge.log("TeamSpeak Modern: could not read language packs: " + error);
         }
         return packs;
@@ -79,6 +84,7 @@ final class LanguagePacks {
                         Pack pack = packs.get(tag);
                         // TeamSpeak loads English first, then overlays the selected language.
                         selectedTag = pack == null ? null : tag;
+                        strings.select(tag);
                         if (pack != null) {
                             param.setResult(pack.xml);
                         }
@@ -98,6 +104,9 @@ final class LanguagePacks {
 
     @SuppressWarnings("unchecked")
     private void addOptions(Object dialog, LinearLayout content) {
+        if (packs.isEmpty()) {
+            return;
+        }
         Spinner spinner = (Spinner) content.getChildAt(0);
         ArrayAdapter<String> labels = (ArrayAdapter<String>) spinner.getAdapter();
         // The original Save listener reads this map to resolve the selected label.

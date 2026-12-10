@@ -17,24 +17,22 @@ final class AudioProcessing {
     private static final String WEBRTC_NOISE = "webrtc_noise";
 
     enum NoiseLevel {
-        OFF(-1, "Off", "关闭"),
-        LOW(0, "Low", "低"),
-        MODERATE(1, "Moderate", "中"),
-        HIGH(2, "High", "高"),
-        VERY_HIGH(3, "Very high", "极高");
+        OFF(-1, "off"),
+        LOW(0, "low"),
+        MODERATE(1, "moderate"),
+        HIGH(2, "high"),
+        VERY_HIGH(3, "very_high");
 
         final int nativeLevel;
-        final String english;
-        final String chinese;
+        private final String key;
 
-        NoiseLevel(int nativeLevel, String english, String chinese) {
+        NoiseLevel(int nativeLevel, String key) {
             this.nativeLevel = nativeLevel;
-            this.english = english;
-            this.chinese = chinese;
+            this.key = key;
         }
 
-        String label(boolean zh) {
-            return zh ? chinese : english;
+        String label(ModuleStrings strings) {
+            return strings.text("audio.level." + key);
         }
     }
 

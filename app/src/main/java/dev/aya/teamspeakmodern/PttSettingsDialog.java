@@ -36,7 +36,7 @@ final class PttSettingsDialog extends SettingsDialog {
     private boolean syncing;
 
     PttSettingsDialog(Context context, TeamSpeakStyle style) {
-        super(context, style, "PTT and button sizes", "PTT 与按钮大小");
+        super(context, style, "ptt.title");
         PttSettings initial = style.pttSettings();
 
         previewCard = new LinearLayout(context);
@@ -61,7 +61,7 @@ final class PttSettingsDialog extends SettingsDialog {
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(barPreview, 96)));
         barPreviewLabel = new TextView(context);
         barPreviewLabel.setGravity(Gravity.CENTER);
-        barPreviewLabel.setText(zh ? "底栏按钮" : "Bottom bar");
+        barPreviewLabel.setText(strings.text("ptt.preview_bar"));
         leftCol.addView(barPreviewLabel);
         previewRow.addView(leftCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
@@ -73,45 +73,45 @@ final class PttSettingsDialog extends SettingsDialog {
                 dp(floatingPreview, 108), dp(floatingPreview, 108)));
         floatingPreviewLabel = new TextView(context);
         floatingPreviewLabel.setGravity(Gravity.CENTER);
-        floatingPreviewLabel.setText(zh ? "悬浮 PTT" : "Floating PTT");
+        floatingPreviewLabel.setText(strings.text("ptt.preview_floating"));
         rightCol.addView(floatingPreviewLabel);
         previewRow.addView(rightCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
         previewHint = new TextView(context);
         previewHint.setGravity(Gravity.CENTER);
-        previewHint.setText(zh ? "按住右侧 PTT 预览激活态与触觉反馈" : "Hold right PTT to test active state");
+        previewHint.setText(strings.text("ptt.preview_hint"));
         LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hintParams.topMargin = dp(previewHint, 6);
         previewCard.addView(previewHint, hintParams);
 
-        bar = new SizeSlider(context, zh ? "底栏按钮大小" : "Bottom bar button size",
+        bar = new SizeSlider(context, strings.text("ptt.bar_size"),
                 PttSettings.BAR_MIN, PttSettings.BAR_MAX, PttSettings.SIZE_STEP, initial.barSize);
         panel.addView(bar);
 
-        floating = new SizeSlider(context, zh ? "悬浮 PTT 大小" : "Floating PTT size",
+        floating = new SizeSlider(context, strings.text("ptt.floating_size"),
                 PttSettings.FLOATING_MIN, PttSettings.FLOATING_MAX, PttSettings.SIZE_STEP,
                 initial.floatingSize);
         panel.addView(floating);
 
-        opacity = new SizeSlider(context, zh ? "悬浮静默透明度" : "Floating idle opacity",
+        opacity = new SizeSlider(context, strings.text("ptt.opacity"),
                 PttSettings.OPACITY_MIN, PttSettings.OPACITY_MAX, PttSettings.OPACITY_STEP,
                 initial.idleOpacity);
         panel.addView(opacity);
 
         haptic = new Switch(context);
-        haptic.setText(zh ? "PTT 按压触觉反馈（震动）" : "PTT press haptic feedback");
+        haptic.setText(strings.text("ptt.haptic"));
         haptic.setTextSize(15);
         haptic.setMinHeight(dp(haptic, 48));
         pad(haptic, 8, 4);
         haptic.setChecked(initial.hapticFeedback);
         panel.addView(haptic);
 
-        styleHeading = addHeading(zh ? "PTT 按钮样式" : "PTT button style");
+        styleHeading = addHeading(strings.text("ptt.style"));
         styles = new RadioGroup(context);
         panel.addView(styles);
         for (PttButton.Style option : PttButton.Style.values()) {
-            addOption(styles, option.label(zh), option == initial.style);
+            addOption(styles, option.label(strings), option == initial.style);
         }
 
         styles.setOnCheckedChangeListener((group, id) -> save());
@@ -142,12 +142,11 @@ final class PttSettingsDialog extends SettingsDialog {
         style.setPttSettings(defaults);
     }
 
-    static String summary(Context context, PttSettings settings) {
-        boolean zh = Appearance.chineseUi(context);
-        String base = settings.style.label(zh) + (zh ? " · 底栏 " : " · Bar ")
-                + settings.barSize + (zh ? "% · 悬浮 " : "% · Floating ") + settings.floatingSize + "%";
+    static String summary(ModuleStrings strings, PttSettings settings) {
+        String base = strings.text("ptt.summary",
+                settings.style.label(strings), settings.barSize, settings.floatingSize);
         if (settings.idleOpacity < PttSettings.DEFAULT_OPACITY) {
-            base += (zh ? " · 透明 " : " · Opacity ") + settings.idleOpacity + "%";
+            base = strings.text("ptt.summary_opacity", base, settings.idleOpacity);
         }
         return base;
     }
@@ -238,7 +237,7 @@ final class PttSettingsDialog extends SettingsDialog {
         }
 
         private void updateLabel() {
-            label.setText(caption + "  " + percent() + "%");
+            label.setText(strings.text("common.percent_label", caption, percent()));
         }
 
         @Override
@@ -268,7 +267,7 @@ final class PttSettingsDialog extends SettingsDialog {
 
         BarPreview(Context context) {
             super(context);
-            setContentDescription(zh ? "底栏按钮大小预览" : "Bottom bar button size preview");
+            setContentDescription(strings.text("ptt.preview_bar_size_a11y"));
         }
 
         @Override
@@ -326,7 +325,7 @@ final class PttSettingsDialog extends SettingsDialog {
             int resource = getResources().getIdentifier(
                     "ic_bright_push_to_talk_30", "drawable", Target.PACKAGE);
             currentIcon = resource == 0 ? null : context.getDrawable(resource).mutate();
-            setContentDescription(zh ? "悬浮 PTT 样式预览" : "Floating PTT preview");
+            setContentDescription(strings.text("ptt.preview_floating_a11y"));
             setClickable(true);
             setFocusable(true);
         }

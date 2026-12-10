@@ -20,31 +20,31 @@ final class AudioProcessingDialog extends SettingsDialog {
     private final RadioGroup levels;
 
     AudioProcessingDialog(Context context, TeamSpeakStyle style) {
-        super(context, style, "Audio processing", "音频处理");
+        super(context, style, "audio.title");
         AudioProcessing audio = style.audioProcessing();
 
         echo = new Switch(context);
         boolean echoAvailable = audio.echoCancellationAvailable();
-        echo.setText(echoAvailable
-                ? (zh ? "回声消除" : "Echo cancellation")
-                : (zh ? "回声消除不可用" : "Echo cancellation unavailable"));
+        echo.setText(strings.text(echoAvailable ? "audio.echo" : "audio.echo_unavailable"));
         echo.setMinHeight(dp(echo, 48));
         echo.setChecked(echoAvailable && audio.echoCancellation());
         echo.setEnabled(echoAvailable);
         pad(echo, 8, 4);
         panel.addView(echo);
-        echoAlgorithms = algorithmOptions(context, "SpeexDSP", "WebRTC AEC3",
+        echoAlgorithms = algorithmOptions(context,
+                strings.text("audio.algorithm.speex"), strings.text("audio.algorithm.aec3"),
                 audio.useWebRtcEcho(), audio::setWebRtcEcho);
         echo.setOnCheckedChangeListener((button, checked) -> audio.setEchoCancellation(checked));
 
-        noiseHeading = addHeading(zh ? "降噪" : "Noise suppression");
-        noiseAlgorithms = algorithmOptions(context, "TeamSpeak", "WebRTC",
+        noiseHeading = addHeading(strings.text("audio.noise"));
+        noiseAlgorithms = algorithmOptions(context,
+                strings.text("audio.algorithm.teamspeak"), strings.text("audio.algorithm.webrtc"),
                 audio.useWebRtcNoise(), audio::setWebRtcNoise);
         levels = new RadioGroup(context);
         panel.addView(levels);
         AudioProcessing.NoiseLevel selected = audio.noiseLevel();
         for (AudioProcessing.NoiseLevel option : AudioProcessing.NoiseLevel.values()) {
-            RadioButton level = addOption(levels, option.label(zh), selected == option);
+            RadioButton level = addOption(levels, option.label(strings), selected == option);
             level.setOnClickListener(view -> {
                 audio.setNoiseLevel(option);
                 styleOptions(levels, true);
