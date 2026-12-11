@@ -13,6 +13,7 @@ final class AudioProcessing {
     private static final String CUSTOM_DEVICE = "AndroidLegacy";
     private static final String ECHO = "software_echo_cancellation";
     private static final String NOISE = "denoiser_level";
+    private static final String PLAYBACK_NOISE = "playback_denoiser_level";
     private static final String WEBRTC_ECHO = "webrtc_echo";
     private static final String WEBRTC_NOISE = "webrtc_noise";
 
@@ -40,6 +41,8 @@ final class AudioProcessing {
     private final Map<Long, Object> captureDevices = new HashMap<>();
     private final SoftwareEcho echo = new SoftwareEcho();
     private final WebRtcAudio webrtc = new WebRtcAudio();
+    private final WebRtcAudio playbackNoise = new WebRtcAudio();
+    private int playbackSamples;
 
     AudioProcessing(SharedPreferences prefs) {
         this.prefs = prefs;
@@ -73,13 +76,21 @@ final class AudioProcessing {
     }
 
     NoiseLevel noiseLevel() {
-        int level = prefs.getInt(NOISE, NoiseLevel.MODERATE.nativeLevel);
+        return readNoiseLevel(NOISE, NoiseLevel.MODERATE);
+    }
+
+    NoiseLevel playbackNoiseLevel() {
+        return readNoiseLevel(PLAYBACK_NOISE, NoiseLevel.OFF);
+    }
+
+    private NoiseLevel readNoiseLevel(String key, NoiseLevel fallback) {
+        int level = prefs.getInt(key, fallback.nativeLevel);
         for (NoiseLevel option : NoiseLevel.values()) {
             if (option.nativeLevel == level) {
                 return option;
             }
         }
-        return NoiseLevel.MODERATE;
+        return fallback;
     }
 
     synchronized void setEchoCancellation(boolean enabled) {
@@ -90,6 +101,11 @@ final class AudioProcessing {
     synchronized void setNoiseLevel(NoiseLevel level) {
         prefs.edit().putInt(NOISE, level.nativeLevel).apply();
         updateEngines();
+    }
+
+    synchronized void setPlaybackNoiseLevel(NoiseLevel level) {
+        prefs.edit().putInt(PLAYBACK_NOISE, level.nativeLevel).apply();
+        playbackNoise.configure(false, level.nativeLevel);
     }
 
     private void updateEngines() {
@@ -125,7 +141,7 @@ final class AudioProcessing {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
                         if (CUSTOM_DEVICE.equals(param.args[0]) && Integer.valueOf(0).equals(param.getResult())) {
-                            openEcho((int) param.args[2], (int) param.args[4]);
+                            openCustomDevice((int) param.args[2], (int) param.args[4]);
                         }
                     }
                 });
@@ -134,7 +150,7 @@ final class AudioProcessing {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
                         if (CUSTOM_DEVICE.equals(param.args[0]) && Integer.valueOf(0).equals(param.getResult())) {
-                            closeEcho();
+                            closeCustomDevice();
                         }
                     }
                 });
@@ -158,18 +174,26 @@ final class AudioProcessing {
                 });
     }
 
-    private synchronized void openEcho(int captureRate, int renderRate) {
+    private synchronized void openCustomDevice(int captureRate, int renderRate) {
         echo.open(captureRate, renderRate, false);
         webrtc.open(captureRate, renderRate);
+        // AudioTrack writes 20 ms of mono PCM from each AndroidLegacy playback buffer.
+        playbackSamples = 2 * (renderRate / 100);
+        playbackNoise.open(renderRate, renderRate);
+        playbackNoise.configure(false, playbackNoiseLevel().nativeLevel);
         updateEngines();
     }
 
-    private synchronized void closeEcho() {
+    private synchronized void closeCustomDevice() {
+        playbackNoise.close();
         webrtc.close();
         echo.close();
     }
 
     private synchronized void render(short[] pcm) {
+        if (pcm != null) {
+            playbackNoise.capture(pcm, Math.min(pcm.length, playbackSamples));
+        }
         echo.render(pcm);
         webrtc.render(pcm);
     }

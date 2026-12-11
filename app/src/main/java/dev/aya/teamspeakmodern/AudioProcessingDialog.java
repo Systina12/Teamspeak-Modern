@@ -18,6 +18,8 @@ final class AudioProcessingDialog extends SettingsDialog {
     private final RadioGroup noiseAlgorithms;
     private final TextView noiseHeading;
     private final RadioGroup levels;
+    private final TextView playbackNoiseHeading;
+    private final RadioGroup playbackLevels;
 
     AudioProcessingDialog(Context context, TeamSpeakStyle style) {
         super(context, style, "audio.title");
@@ -40,16 +42,24 @@ final class AudioProcessingDialog extends SettingsDialog {
         noiseAlgorithms = algorithmOptions(context,
                 strings.text("audio.algorithm.teamspeak"), strings.text("audio.algorithm.webrtc"),
                 audio.useWebRtcNoise(), audio::setWebRtcNoise);
-        levels = new RadioGroup(context);
-        panel.addView(levels);
-        AudioProcessing.NoiseLevel selected = audio.noiseLevel();
+        levels = levelOptions(context, audio.noiseLevel(), audio::setNoiseLevel);
+
+        playbackNoiseHeading = addHeading(strings.text("audio.playback_noise"));
+        playbackLevels = levelOptions(context, audio.playbackNoiseLevel(), audio::setPlaybackNoiseLevel);
+    }
+
+    private RadioGroup levelOptions(Context context, AudioProcessing.NoiseLevel selected,
+                                    Consumer<AudioProcessing.NoiseLevel> select) {
+        RadioGroup group = new RadioGroup(context);
+        panel.addView(group);
         for (AudioProcessing.NoiseLevel option : AudioProcessing.NoiseLevel.values()) {
-            RadioButton level = addOption(levels, option.label(strings), selected == option);
+            RadioButton level = addOption(group, option.label(strings), selected == option);
             level.setOnClickListener(view -> {
-                audio.setNoiseLevel(option);
-                styleOptions(levels, true);
+                select.accept(option);
+                styleOptions(group, true);
             });
         }
+        return group;
     }
 
     private RadioGroup algorithmOptions(Context context, String originalName, String webrtcName,
@@ -80,5 +90,7 @@ final class AudioProcessingDialog extends SettingsDialog {
         noiseAlgorithms.getChildAt(1).setEnabled(WebRtcAudio.isAvailable());
         text(noiseHeading, palette.secondary, 14, true);
         styleOptions(levels, true);
+        text(playbackNoiseHeading, palette.secondary, 14, true);
+        styleOptions(playbackLevels, WebRtcAudio.isAvailable());
     }
 }

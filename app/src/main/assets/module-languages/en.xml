@@ -65,7 +65,7 @@
   <string name="audio.summary">Echo cancellation and microphone noise suppression</string>
   <string name="audio.echo">Echo cancellation</string>
   <string name="audio.echo_unavailable">Echo cancellation unavailable</string>
-  <string name="audio.noise">Noise suppression</string>
+  <string name="audio.noise">Microphone noise suppression</string>
   <string name="audio.algorithm.speex">SpeexDSP</string>
   <string name="audio.algorithm.aec3">WebRTC AEC3</string>
   <string name="audio.algorithm.teamspeak">TeamSpeak</string>
@@ -75,4 +75,5 @@
   <string name="audio.level.moderate">Moderate</string>
   <string name="audio.level.high">High</string>
   <string name="audio.level.very_high">Very high</string>
+  <string name="audio.playback_noise">Playback noise suppression (Java audio)</string>
 </resources>
