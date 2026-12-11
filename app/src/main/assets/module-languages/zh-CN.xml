@@ -75,5 +75,5 @@
   <string name="audio.level.moderate">中</string>
   <string name="audio.level.high">高</string>
   <string name="audio.level.very_high">极高</string>
-  <string name="audio.playback_noise">播放降噪（Java 音频后端）</string>
+  <string name="audio.playback_noise">播放降噪</string>
 </resources>

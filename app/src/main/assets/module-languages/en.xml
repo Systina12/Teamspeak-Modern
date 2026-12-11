@@ -75,5 +75,5 @@
   <string name="audio.level.moderate">Moderate</string>
   <string name="audio.level.high">High</string>
   <string name="audio.level.very_high">Very high</string>
-  <string name="audio.playback_noise">Playback noise suppression (Java audio)</string>
+  <string name="audio.playback_noise">Playback noise suppression</string>
 </resources>
