@@ -1,6 +1,11 @@
 package dev.aya.teamspeakmodern;
 
 import android.content.SharedPreferences;
+import android.media.AudioDeviceInfo;
+import android.media.AudioRouting;
+import android.media.AudioTrack;
+import android.os.Handler;
+import android.os.Looper;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -45,13 +50,22 @@ final class AudioProcessing {
     private int playbackSamples;
     private short[] silence;
     private boolean playing;
+    private final PlaybackDynamics dynamics = new PlaybackDynamics();
+    private final Map<Long, Boolean> hostGain = new HashMap<>();
+    private String route = "speaker";
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private AudioTrack track;
+    private final AudioRouting.OnRoutingChangedListener routing = device -> {
+        if (device == track) routeChanged(device.getRoutedDevice());
+    };
+    Runnable onProfileChange;
 
     AudioProcessing(SharedPreferences prefs) {
         this.prefs = prefs;
     }
 
     boolean echoCancellation() {
-        return prefs.getBoolean(ECHO, false);
+        return option(ECHO);
     }
 
     boolean echoCancellationAvailable() {
@@ -60,20 +74,20 @@ final class AudioProcessing {
 
     boolean useWebRtcEcho() {
         return WebRtcAudio.isAvailable()
-                && (prefs.getBoolean(WEBRTC_ECHO, false) || !SoftwareEcho.isAvailable());
+                && (option(WEBRTC_ECHO) || !SoftwareEcho.isAvailable());
     }
 
     boolean useWebRtcNoise() {
-        return WebRtcAudio.isAvailable() && prefs.getBoolean(WEBRTC_NOISE, false);
+        return WebRtcAudio.isAvailable() && option(WEBRTC_NOISE);
     }
 
     synchronized void setWebRtcEcho(boolean selected) {
-        prefs.edit().putBoolean(WEBRTC_ECHO, selected).apply();
+        prefs.edit().putBoolean(key(WEBRTC_ECHO), selected).apply();
         updateEngines();
     }
 
     synchronized void setWebRtcNoise(boolean selected) {
-        prefs.edit().putBoolean(WEBRTC_NOISE, selected).apply();
+        prefs.edit().putBoolean(key(WEBRTC_NOISE), selected).apply();
         updateEngines();
     }
 
@@ -86,7 +100,7 @@ final class AudioProcessing {
     }
 
     private NoiseLevel readNoiseLevel(String key, NoiseLevel fallback) {
-        int level = prefs.getInt(key, fallback.nativeLevel);
+        int level = prefs.getInt(key(key), prefs.getInt(key, fallback.nativeLevel));
         for (NoiseLevel option : NoiseLevel.values()) {
             if (option.nativeLevel == level) {
                 return option;
@@ -96,33 +110,61 @@ final class AudioProcessing {
     }
 
     synchronized void setEchoCancellation(boolean enabled) {
-        prefs.edit().putBoolean(ECHO, enabled).apply();
+        prefs.edit().putBoolean(key(ECHO), enabled).apply();
         updateEngines();
     }
 
     synchronized void setNoiseLevel(NoiseLevel level) {
-        prefs.edit().putInt(NOISE, level.nativeLevel).apply();
+        prefs.edit().putInt(key(NOISE), level.nativeLevel).apply();
         updateEngines();
     }
 
     synchronized void setPlaybackNoiseLevel(NoiseLevel level) {
-        prefs.edit().putInt(PLAYBACK_NOISE, level.nativeLevel).apply();
+        prefs.edit().putInt(key(PLAYBACK_NOISE), level.nativeLevel).apply();
         playbackNoise.configure(false, level.nativeLevel);
     }
 
     private void updateEngines() {
         boolean echoEnabled = echoCancellation();
         NoiseLevel level = noiseLevel();
-        webrtc.configure(echoEnabled && useWebRtcEcho(), useWebRtcNoise() ? level.nativeLevel : -1);
+        dynamics.compress = option("compress");
+        dynamics.limit = option("limit");
+        webrtc.configure(echoEnabled && useWebRtcEcho(), useWebRtcNoise() ? level.nativeLevel : -1, option("agc2"));
         echo.setEnabled(echoEnabled && !webrtc.hasEcho());
         NoiseLevel nativeNoise = webrtc.hasNoise() ? NoiseLevel.OFF : level;
         for (Map.Entry<Long, Object> capture : captureDevices.entrySet()) {
             configureNoise(capture.getValue(), capture.getKey(), nativeNoise);
+            Boolean agc = hostGain.get(capture.getKey());
+            if (agc != null) configure(capture.getValue(), capture.getKey(), "agc", agc.toString());
         }
     }
 
     void install(ClassLoader loader) {
         Class<?> jni = XposedHelpers.findClass(Target.PACKAGE + ".jni.Ts3Jni", loader);
+        XposedHelpers.findAndHookMethod(jni, "ts3client_setPreProcessorConfigValue",
+                long.class, String.class, String.class, new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                if (!"agc".equals(p.args[1])) return;
+                synchronized (AudioProcessing.this) {
+                    hostGain.put((long) p.args[0], Boolean.parseBoolean((String) p.args[2]));
+                    if (webrtc.hasGain()) p.args[2] = "false";
+                }
+            }
+        });
+        XposedHelpers.findAndHookMethod("p4.v", loader, "l", int.class, int.class, int.class,
+                int.class, new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                if (!Boolean.TRUE.equals(p.getResult())) return;
+                track = (AudioTrack) XposedHelpers.getObjectField(p.thisObject, "i");
+                track.addOnRoutingChangedListener(routing, ui);
+            }
+        });
+        XposedHelpers.findAndHookMethod("p4.v", loader, "p", new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                if (track != null) track.removeOnRoutingChangedListener(routing);
+                track = null;
+            }
+        });
         XC_MethodHook deviceChanged = new XC_MethodHook() {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
@@ -181,6 +223,7 @@ final class AudioProcessing {
         webrtc.open(captureRate, renderRate);
         // AudioTrack writes 20 ms of mono PCM from each AndroidLegacy playback buffer.
         playbackSamples = 2 * (renderRate / 100);
+        dynamics.open(renderRate);
         silence = new short[playbackSamples];
         playing = false;
         playbackNoise.open(renderRate, renderRate);
@@ -198,7 +241,9 @@ final class AudioProcessing {
     private synchronized void render(short[] pcm) {
         if (pcm != null && pcm.length > 0) {
             playing = playbackNoise.hasNoise();
-            if (playing) playbackNoise.capture(pcm, Math.min(pcm.length, playbackSamples));
+            int count = Math.min(pcm.length, playbackSamples);
+            if (playing) playbackNoise.capture(pcm, count);
+            dynamics.process(pcm, count);
         } else if (playing) {
             // AudioTrack stops here. Drain the overlap once, without playing the tail.
             playing = false;
@@ -222,6 +267,7 @@ final class AudioProcessing {
             configureNoise(jni, connection, webrtc.hasNoise() ? NoiseLevel.OFF : noiseLevel());
         } else {
             captureDevices.remove(connection);
+            hostGain.remove(connection);
         }
     }
 
@@ -238,5 +284,43 @@ final class AudioProcessing {
         if (error != 0) {
             XposedBridge.log("TeamSpeak Modern: could not set " + key + " (error " + error + ")");
         }
+    }
+
+    boolean profiles() { return prefs.getBoolean("route_profiles", false); }
+    String route() { return route; }
+    private String key(String name) { return profiles() ? route + "." + name : name; }
+
+    boolean option(String name) {
+        return prefs.getBoolean(key(name), prefs.getBoolean(name, false));
+    }
+
+    synchronized void change(String name, boolean enabled) {
+        if (name.equals("route_profiles")) {
+            prefs.edit().putBoolean(name, enabled).apply();
+            applyProfile();
+        } else {
+            prefs.edit().putBoolean(key(name), enabled).apply();
+            updateEngines();
+        }
+    }
+
+    private synchronized void routeChanged(AudioDeviceInfo device) {
+        if (device == null) return;
+        String next;
+        switch (device.getType()) {
+            case 7: case 8: case 23: case 26: case 27: case 30: next = "bluetooth"; break;
+            case 3: case 4: case 11: case 12: case 22: next = "wired"; break;
+            case 1: next = "earpiece"; break;
+            default: next = "speaker";
+        }
+        if (next.equals(route)) return;
+        route = next;
+        if (profiles()) applyProfile();
+    }
+
+    private void applyProfile() {
+        updateEngines();
+        playbackNoise.configure(false, playbackNoiseLevel().nativeLevel);
+        if (onProfileChange != null) onProfileChange.run();
     }
 }

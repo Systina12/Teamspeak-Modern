@@ -10,6 +10,7 @@ final class WebRtcAudio {
     private int captureRate;
     private int renderRate;
     private boolean echoEnabled;
+    private boolean gainEnabled;
     private int noiseLevel = -1;
 
     static boolean isAvailable() {
@@ -39,21 +40,28 @@ final class WebRtcAudio {
     }
 
     void configure(boolean echo, int level) {
+        configure(echo, level, false);
+    }
+
+    boolean hasGain() { return session != 0 && gainEnabled; }
+
+    void configure(boolean echo, int level, boolean gain) {
         if (!AVAILABLE || captureRate == 0 || renderRate == 0) {
             return;
         }
-        if ((!echo && level < 0) || echo != echoEnabled) {
+        if ((!echo && !gain && level < 0) || echo != echoEnabled || gain != gainEnabled) {
             destroySession();
         }
-        if (!echo && level < 0) {
+        if (!echo && !gain && level < 0) {
             return;
         }
         if (session == 0) {
-            session = nativeCreate(captureRate, renderRate, echo, level);
+            session = nativeCreate(captureRate, renderRate, echo, level, gain);
         } else if (level != noiseLevel) {
             nativeNoiseLevel(session, level);
         }
         echoEnabled = echo;
+        gainEnabled = gain;
         noiseLevel = level;
     }
 
@@ -83,10 +91,11 @@ final class WebRtcAudio {
             session = 0;
         }
         echoEnabled = false;
+        gainEnabled = false;
         noiseLevel = -1;
     }
 
-    private static native long nativeCreate(int captureRate, int renderRate, boolean echo, int noiseLevel);
+    private static native long nativeCreate(int captureRate, int renderRate, boolean echo, int noiseLevel, boolean gain);
     private static native void nativeDestroy(long session);
     private static native void nativeNoiseLevel(long session, int level);
     private static native void nativeRender(long session, short[] pcm, long timestamp);

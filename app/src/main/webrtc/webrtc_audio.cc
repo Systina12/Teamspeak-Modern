@@ -22,10 +22,14 @@ int64_t sample_index(int64_t ns, int rate) {
          + ns % kNanosecondsPerSecond * rate / kNanosecondsPerSecond;
 }
 
-webrtc::AudioProcessing::Config config_for(bool echo, int level) {
+webrtc::AudioProcessing::Config config_for(bool echo, int level, bool agc) {
     webrtc::AudioProcessing::Config config;
     config.echo_canceller.enabled = echo;
     config.echo_canceller.mobile_mode = false;
+    config.gain_controller2.enabled = agc;
+    config.gain_controller2.adaptive_digital.enabled = agc;
+    config.gain_controller2.adaptive_digital.initial_gain_db = 0;
+    config.gain_controller2.adaptive_digital.max_gain_db = 18;
     config.noise_suppression.enabled = level >= 0;
     using Level = webrtc::AudioProcessing::Config::NoiseSuppression::Level;
     config.noise_suppression.level = static_cast<Level>(std::clamp(level, 0, 3));
@@ -35,11 +39,11 @@ webrtc::AudioProcessing::Config config_for(bool echo, int level) {
 }  // namespace
 
 struct WebRtcSession {
-    WebRtcSession(int capture_rate, int render_rate, bool echo, int level)
-        : capture(capture_rate, 1), render(render_rate, 1), echo_enabled(echo),
+    WebRtcSession(int capture_rate, int render_rate, bool echo, int level, bool agc)
+        : capture(capture_rate, 1), render(render_rate, 1), echo_enabled(echo), agc_enabled(agc),
           history(echo ? render_rate : 0), playback(render.num_frames()),
           output(capture.num_frames()),
-          processor(webrtc::AudioProcessingBuilder().SetConfig(config_for(echo, level)).Create()) {
+          processor(webrtc::AudioProcessingBuilder().SetConfig(config_for(echo, level, agc)).Create()) {
         if (processor) {
             processor->Initialize({capture, capture, render, render});
         }
@@ -48,6 +52,7 @@ struct WebRtcSession {
     webrtc::StreamConfig capture;
     webrtc::StreamConfig render;
     const bool echo_enabled;
+    const bool agc_enabled;
     std::vector<ReferenceSample> history;
     std::vector<int16_t> playback;
     std::vector<int16_t> output;
@@ -56,11 +61,11 @@ struct WebRtcSession {
     int64_t next_capture = -1;
 };
 
-WebRtcSession* tsm_apm_create(int capture_rate, int render_rate, bool echo, int noise_level) {
-    if (capture_rate < 8000 || render_rate < 8000 || (!echo && noise_level < 0)) {
+WebRtcSession* tsm_apm_create(int capture_rate, int render_rate, bool echo, int noise_level, bool agc) {
+    if (capture_rate < 8000 || render_rate < 8000 || (!echo && !agc && noise_level < 0)) {
         return nullptr;
     }
-    auto session = std::make_unique<WebRtcSession>(capture_rate, render_rate, echo, noise_level);
+    auto session = std::make_unique<WebRtcSession>(capture_rate, render_rate, echo, noise_level, agc);
     if (!session->processor) {
         return nullptr;
     }
@@ -72,7 +77,7 @@ void tsm_apm_destroy(WebRtcSession* session) {
 }
 
 void tsm_apm_noise_level(WebRtcSession* session, int level) {
-    session->processor->ApplyConfig(config_for(session->echo_enabled, level));
+    session->processor->ApplyConfig(config_for(session->echo_enabled, level, session->agc_enabled));
 }
 
 int tsm_apm_input_capacity(const WebRtcSession* session) {

@@ -18,8 +18,8 @@ struct NativeSession {
 extern "C" {
 
 JNIEXPORT jlong JNICALL Java_dev_aya_teamspeakmodern_WebRtcAudio_nativeCreate(
-        JNIEnv*, jclass, jint capture_rate, jint render_rate, jboolean echo, jint level) {
-    auto* audio = tsm_apm_create(capture_rate, render_rate, echo, level);
+        JNIEnv*, jclass, jint capture_rate, jint render_rate, jboolean echo, jint level, jboolean agc) {
+    auto* audio = tsm_apm_create(capture_rate, render_rate, echo, level, agc);
     return audio ? reinterpret_cast<jlong>(new NativeSession(audio)) : 0;
 }
 

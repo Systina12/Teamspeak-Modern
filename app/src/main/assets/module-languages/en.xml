@@ -99,4 +99,12 @@
   <string name="sound.poke">Pokes</string>
   <string name="sound.connection">Server connection and loss</string>
   <string name="sound.permissions">Group and talk power changes</string>
+  <string name="audio.profiles">Remember settings by output device</string>
+  <string name="audio.speaker">Speaker</string>
+  <string name="audio.wired">Wired / USB</string>
+  <string name="audio.bluetooth">Bluetooth</string>
+  <string name="audio.earpiece">Earpiece</string>
+  <string name="audio.agc2">WebRTC AGC2 (replaces built-in AGC)</string>
+  <string name="audio.compress">Playback dynamic range compression</string>
+  <string name="audio.limit">Playback soft limiter</string>
 </resources>
