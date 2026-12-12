@@ -103,8 +103,18 @@ final class TeamSpeakStyle {
     void setPttSettings(PttSettings selection) {
         pttSettings = selection;
         selection.save(preferences);
-        refresh();
+        for (Map.Entry<View, Integer> item : layouts.entrySet()) {
+            View root = item.getKey();
+            if (root == null) continue;
+            if (item.getValue() == Target.CONNECTION) pttLayout.applyConnection(root, selection);
+            if (item.getValue() == Target.BOOKMARKS) pttLayout.applyBookmarks(root, selection.barSize);
+        }
+        surfaces.refreshPtt();
+        for (SettingsDialog.Entry entry : entries.keySet()) entry.update(this);
+        if (dialog.get() != null) dialog.get().refresh();
     }
+
+    SharedPreferences preferences() { return preferences; }
 
     void refresh() {
         palette = makePalette();
@@ -190,6 +200,13 @@ final class TeamSpeakStyle {
                 break;
             case Target.CONNECTION:
                 styleConnection(root);
+                break;
+            case Target.SPACER_CENTER:
+            case Target.SPACER_LEFT:
+            case Target.SPACER_FILL:
+            case Target.SPACER_RIGHT:
+                text(root.findViewById(Target.SPACER_NAME), palette.secondary, 13, true);
+                tintImage(root, Target.SPACER_ARROW, palette.secondary);
                 break;
             case Target.CHANNEL:
                 root.setBackground(ripple(root, Color.TRANSPARENT, Math.max(8, palette.radius - 5)));

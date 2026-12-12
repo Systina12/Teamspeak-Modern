@@ -43,6 +43,8 @@ final class AudioProcessing {
     private final WebRtcAudio webrtc = new WebRtcAudio();
     private final WebRtcAudio playbackNoise = new WebRtcAudio();
     private int playbackSamples;
+    private short[] silence;
+    private boolean playing;
 
     AudioProcessing(SharedPreferences prefs) {
         this.prefs = prefs;
@@ -179,20 +181,31 @@ final class AudioProcessing {
         webrtc.open(captureRate, renderRate);
         // AudioTrack writes 20 ms of mono PCM from each AndroidLegacy playback buffer.
         playbackSamples = 2 * (renderRate / 100);
+        silence = new short[playbackSamples];
+        playing = false;
         playbackNoise.open(renderRate, renderRate);
         playbackNoise.configure(false, playbackNoiseLevel().nativeLevel);
         updateEngines();
     }
 
     private synchronized void closeCustomDevice() {
+        playing = false;
         playbackNoise.close();
         webrtc.close();
         echo.close();
     }
 
     private synchronized void render(short[] pcm) {
-        if (pcm != null) {
-            playbackNoise.capture(pcm, Math.min(pcm.length, playbackSamples));
+        if (pcm != null && pcm.length > 0) {
+            playing = playbackNoise.hasNoise();
+            if (playing) playbackNoise.capture(pcm, Math.min(pcm.length, playbackSamples));
+        } else if (playing) {
+            // AudioTrack stops here. Drain the overlap once, without playing the tail.
+            playing = false;
+            for (int i = 0; i < 2; i++) {
+                java.util.Arrays.fill(silence, (short) 0);
+                playbackNoise.capture(silence, silence.length);
+            }
         }
         echo.render(pcm);
         webrtc.render(pcm);

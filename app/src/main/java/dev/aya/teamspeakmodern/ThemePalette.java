@@ -227,10 +227,10 @@ final class ThemePalette {
                 break;
         }
 
-        if (customAccent != 0) {
+        if (customAccent != 0 || light) {
             boolean oled = mode == Appearance.Mode.OLED;
             int accentCard = oled ? mix(Color.BLACK, card, 0.48f) : card;
-            accent = ensureContrast(customAccent, oled ? Color.BLACK : surface, accentCard, light);
+            accent = ensureContrast(customAccent == 0 ? accent : customAccent, oled ? Color.BLACK : surface, accentCard, light);
         }
         return new ThemePalette(mode, radius, oledBorders,
                 background, surface, card, text, secondary, accent, outline);

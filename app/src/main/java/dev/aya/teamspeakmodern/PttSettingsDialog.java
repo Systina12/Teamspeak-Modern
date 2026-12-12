@@ -30,6 +30,7 @@ final class PttSettingsDialog extends SettingsDialog {
     private final SizeSlider bar;
     private final SizeSlider floating;
     private final SizeSlider opacity;
+    private final Switch lock;
     private final Switch haptic;
     private final TextView styleHeading;
     private final RadioGroup styles;
@@ -106,6 +107,13 @@ final class PttSettingsDialog extends SettingsDialog {
         pad(haptic, 8, 4);
         haptic.setChecked(initial.hapticFeedback);
         panel.addView(haptic);
+        lock = new Switch(context);
+        lock.setText(strings.text("ptt.lock"));
+        lock.setMinHeight(dp(lock, 48));
+        lock.setChecked(style.preferences().getBoolean("lock_overlay", false));
+        lock.setOnCheckedChangeListener((v, checked) ->
+                style.preferences().edit().putBoolean("lock_overlay", checked).apply());
+        panel.addView(lock);
 
         styleHeading = addHeading(strings.text("ptt.style"));
         styles = new RadioGroup(context);
@@ -134,6 +142,7 @@ final class PttSettingsDialog extends SettingsDialog {
         floating.setPercent(defaults.floatingSize);
         opacity.setPercent(defaults.idleOpacity);
         haptic.setChecked(defaults.hapticFeedback);
+        lock.setChecked(false);
         int idx = defaults.style.ordinal();
         if (idx >= 0 && idx < styles.getChildCount()) {
             styles.check(styles.getChildAt(idx).getId());
@@ -181,6 +190,9 @@ final class PttSettingsDialog extends SettingsDialog {
         haptic.setThumbTintList(controlColors(p.accent, p.secondary, p.outline));
         haptic.setTrackTintList(controlColors(p.control, p.card, p.outline));
 
+        lock.setTextColor(p.text);
+        lock.setThumbTintList(haptic.getThumbTintList());
+        lock.setTrackTintList(haptic.getTrackTintList());
         bar.render(p);
         floating.render(p);
         opacity.render(p);

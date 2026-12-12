@@ -93,4 +93,15 @@ final class AudioProcessingDialog extends SettingsDialog {
         text(playbackNoiseHeading, palette.secondary, 14, true);
         styleOptions(playbackLevels, WebRtcAudio.isAvailable());
     }
+
+    @Override boolean supportsReset() { return true; }
+
+    @Override void onReset() {
+        echo.setChecked(false);
+        echoAlgorithms.check(echoAlgorithms.getChildAt(SoftwareEcho.isAvailable() ? 0 : 1).getId());
+        noiseAlgorithms.check(noiseAlgorithms.getChildAt(0).getId());
+        levels.getChildAt(AudioProcessing.NoiseLevel.MODERATE.ordinal()).performClick();
+        playbackLevels.getChildAt(0).performClick();
+        refresh();
+    }
 }

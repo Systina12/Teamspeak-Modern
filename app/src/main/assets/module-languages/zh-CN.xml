@@ -62,7 +62,7 @@
   <string name="ptt.summary">%1$s · 底栏 %2$d%% · 悬浮 %3$d%%</string>
   <string name="ptt.summary_opacity">%1$s · 透明 %2$d%%</string>
   <string name="audio.title">音频处理</string>
-  <string name="audio.summary">回声消除与麦克风降噪</string>
+  <string name="audio.summary">回声消除、麦克风降噪与播放降噪</string>
   <string name="audio.echo">回声消除</string>
   <string name="audio.echo_unavailable">回声消除不可用</string>
   <string name="audio.noise">麦克风降噪</string>
@@ -76,4 +76,5 @@
   <string name="audio.level.high">高</string>
   <string name="audio.level.very_high">极高</string>
   <string name="audio.playback_noise">播放降噪</string>
+  <string name="ptt.lock">锁定悬浮位置（连按发言）</string>
 </resources>

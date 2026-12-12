@@ -34,7 +34,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHookZygoteInit {
-    static final String VERSION_NAME = "0.7.9";
+    static final String VERSION_NAME = "0.7.10";
     private static final String PTT_CANCEL_EVENT = "teamspeakModernPttCancelEvent";
 
     private String modulePath;
@@ -139,10 +139,32 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHoo
         WebTheme.install(style);
         hookToolbar(loader, style);
         hookChannelRowDefaults(loader);
+        XposedHelpers.findAndHookMethod("r4.h", loader, "r0", "r4.w", new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                View bubble = (View) XposedHelpers.getObjectField(p.thisObject, "h0");
+                if (bubble.getBackground() != null || p.args[0] == null) return;
+                int resource = (boolean) XposedHelpers.callMethod(p.args[0], "g")
+                        ? Target.SYSTEM_MESSAGE : (boolean) XposedHelpers.callMethod(p.args[0], "f")
+                        ? Target.OUTGOING : Target.INCOMING;
+                style.applyBoundBackground(bubble, resource);
+            }
+        });
         hookClientText(loader, style);
         hookVoiceControls(loader, style);
         hookPttTouch(loader, Target.PACKAGE + ".p0", false, style);
         hookPttTouch(loader, "t4.n", true, style);
+        XposedHelpers.findAndHookMethod("t4.m", loader, "onReceive", Context.class,
+                android.content.Intent.class, new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                Object owner = XposedHelpers.getObjectField(p.thisObject, "a");
+                ImageView view = (ImageView) XposedHelpers.getObjectField(owner, "i");
+                if (view.getDrawable() instanceof PttButton.Overlay) {
+                    PttButton.Overlay icon = (PttButton.Overlay) view.getDrawable();
+                    icon.setActive(XposedHelpers.getBooleanField(owner, "f"));
+                    if (view.getBackground() != null) view.getBackground().setAlpha(icon.effectiveAlpha());
+                }
+            }
+        });
         style.audioProcessing().install(loader);
     }
 
@@ -292,6 +314,13 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHoo
     }
 
     private static void hookChannelRowDefaults(ClassLoader loader) {
+        XposedHelpers.findAndHookMethod(Target.PACKAGE + ".settings.o0", loader, "i3",
+                String.class, String.class, int.class, int.class, int.class, new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                if ("client_height".equals(p.args[1])) p.args[2] = 36;
+                if ("channel_height".equals(p.args[1])) p.args[2] = 40;
+            }
+        });
         Class<?> adapter = XposedHelpers.findClass("v4.u", loader);
         Class<?> session = XposedHelpers.findClass("u4.w", loader);
         Class<?> tree = XposedHelpers.findClass("v4.c", loader);
@@ -352,6 +381,11 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHoo
                     @Override
                     protected void beforeHookedMethod(MethodHookParam param) {
                         MotionEvent event = (MotionEvent) param.args[1];
+                        if (overlay && event.getActionMasked() == MotionEvent.ACTION_DOWN
+                                && style.preferences().getBoolean("lock_overlay", false)) {
+                            Object owner = XposedHelpers.getObjectField(param.thisObject, "A");
+                            XposedHelpers.setLongField(owner, "d", 0);
+                        }
                         if (event.getActionMasked() != MotionEvent.ACTION_CANCEL) {
                             return;
                         }

@@ -13,6 +13,12 @@ final class Target {
     static final int FOLDER = 0x7f0c0055; // layout/entry_bookmarklist_item_folder
     static final int BOOKMARK_SECTION = 0x7f0c006d; // layout/entry_synclist_rootitem
     static final int CONNECTION = 0x7f0c0041; // layout/dialog_fragment_connection_gui
+    static final int SPACER_CENTER = 0x7f0c0068;
+    static final int SPACER_LEFT = 0x7f0c0069;
+    static final int SPACER_FILL = 0x7f0c006a;
+    static final int SPACER_RIGHT = 0x7f0c006b;
+    static final int SPACER_NAME = 0x7f0901b6;
+    static final int SPACER_ARROW = 0x7f0901b5;
     static final int CHANNEL = 0x7f0c0056; // layout/entry_channel
     static final int CLIENT = 0x7f0c0059; // layout/entry_client
     static final int CHAT_LIST = 0x7f0c0072; // layout/fragment_chat_list

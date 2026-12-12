@@ -476,4 +476,11 @@ final class NativeSurfaces {
             }
         }
     }
+
+    void refreshPtt() {
+        for (Map.Entry<View, Surface> item : roots.entrySet()) {
+            if (item.getValue() == Surface.PTT_OVERLAY && item.getKey() != null)
+                style.updatePttOverlay((ImageView) item.getKey());
+        }
+    }
 }

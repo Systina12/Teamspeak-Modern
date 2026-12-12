@@ -223,6 +223,9 @@ void echo_capture(Echo *echo, int16_t *pcm, int count, int64_t time_ns) {
     } else if (echo->next_capture) {
         speex_echo_state_reset(echo->filter);
         echo->capture_history_count = 0;
+        echo->reference_offset = 0;
+        echo->previous_suppression = 0;
+        memset(echo->previous_filtered, 0, sizeof(int16_t) * echo->frame);
     }
     echo->next_capture = start + count;
     if (start < 0) return;
