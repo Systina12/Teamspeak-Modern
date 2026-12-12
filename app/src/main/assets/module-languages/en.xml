@@ -111,4 +111,6 @@
   <string name="nav_me">Locate my channel</string>
   <string name="nav_hint">Hold to star a channel. Favorites appear first.</string>
   <string name="nav_empty">No matching channels or members</string>
+  <string name="chat_copy">Copy message</string>
+  <string name="chat_quote">Quote</string>
 </resources>

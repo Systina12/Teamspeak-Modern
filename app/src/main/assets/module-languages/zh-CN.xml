@@ -111,4 +111,6 @@
   <string name="nav_me">定位我的频道</string>
   <string name="nav_hint">长按收藏或取消收藏频道，收藏项置顶</string>
   <string name="nav_empty">没有匹配的频道或成员</string>
+  <string name="chat_copy">复制消息</string>
+  <string name="chat_quote">引用回复</string>
 </resources>

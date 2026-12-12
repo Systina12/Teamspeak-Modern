@@ -34,7 +34,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHookZygoteInit {
-    static final String VERSION_NAME = "0.10.0";
+    static final String VERSION_NAME = "0.11.0";
     private static final String PTT_CANCEL_EVENT = "teamspeakModernPttCancelEvent";
 
     private String modulePath;
@@ -139,10 +139,13 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHoo
         WebTheme.install(style);
         hookToolbar(loader, style);
         hookChannelRowDefaults(loader);
+        ChatTools.install(loader);
         XposedHelpers.findAndHookMethod("r4.h", loader, "r0", "r4.w", new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) {
                 View bubble = (View) XposedHelpers.getObjectField(p.thisObject, "h0");
-                if (bubble.getBackground() != null || p.args[0] == null) return;
+                if (p.args[0] == null) return;
+                ChatTools.bind(bubble, p.args[0], style);
+                if (bubble.getBackground() != null) return;
                 int resource = (boolean) XposedHelpers.callMethod(p.args[0], "g")
                         ? Target.SYSTEM_MESSAGE : (boolean) XposedHelpers.callMethod(p.args[0], "f")
                         ? Target.OUTGOING : Target.INCOMING;
