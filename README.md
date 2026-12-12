@@ -11,6 +11,11 @@ An LSPosed module that modernizes the TeamSpeak Android app with OLED dark mode,
 - Open **TeamSpeak → Settings → PTT and button sizes** for the PTT style and two independent size controls.
 - In **Settings** → **Audio processing**, choose **SpeexDSP** or **WebRTC AEC3** for echo cancellation. Independently choose **TeamSpeak** or **WebRTC** for noise suppression, with four strength levels and an **Off** option.
 
+- Audio processing also supports playback denoising, WebRTC AGC2 for the microphone, and compression and soft limiting for the playback mix. Enable device profiles to remember different settings for speaker, earpiece, wired/USB and Bluetooth routes.
+- Under **Call enhancements**, configure the active speaker overlay, notification controls, ping, jitter, voice packet loss and sound categories. Export or restore module settings and favorite channels as JSON here.
+- In the connection menu, search for a channel or member, filter for occupied channels or locate your own channel. Tap a result to scroll without joining. Hold to star its channel on this server.
+- Chat includes unread counts, previews and in-memory drafts during a connection. Hold a message to copy or quote it.
+
 ## Screenshots
 
 Android 15 test renders with sample data. The module uses Material 3 Dark (non-OLED) and the Minimal ring PTT style.

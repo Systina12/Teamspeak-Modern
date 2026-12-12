@@ -78,7 +78,7 @@
   <string name="audio.playback_noise">播放降噪</string>
   <string name="ptt.lock">锁定悬浮位置（连按发言）</string>
   <string name="extras.title">通话增强</string>
-  <string name="extras.summary">发言人悬浮显示与通知栏控制</string>
+  <string name="extras.summary">悬浮发言人、通知、提示音、网络与备份</string>
   <string name="call.speakers">悬浮显示正在发言的用户</string>
   <string name="call.actions">通知栏快捷控制</string>
   <string name="call.mute">闭麦</string>
@@ -113,4 +113,11 @@
   <string name="nav_empty">没有匹配的频道或成员</string>
   <string name="chat_copy">复制消息</string>
   <string name="chat_quote">引用回复</string>
+  <string name="backup.title">模块设置与频道收藏</string>
+  <string name="backup.export">导出备份</string>
+  <string name="backup.import">从备份恢复</string>
+  <string name="backup.saved">已导出模块设置与频道收藏</string>
+  <string name="backup.restored">已恢复模块设置与频道收藏</string>
+  <string name="backup.failed">无法读取或写入备份文件</string>
+  <string name="nav_active">只看有人频道</string>
 </resources>

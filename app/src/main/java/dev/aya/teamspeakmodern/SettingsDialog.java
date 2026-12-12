@@ -77,6 +77,8 @@ abstract class SettingsDialog {
         return false;
     }
 
+    final void dismiss() { dialog.dismiss(); }
+
     final void show() {
         if (footerNote.getVisibility() == View.VISIBLE) {
             LinearLayout.LayoutParams noteSize = new LinearLayout.LayoutParams(

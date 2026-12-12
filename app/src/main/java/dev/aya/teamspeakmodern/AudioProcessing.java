@@ -318,7 +318,7 @@ final class AudioProcessing {
         if (profiles()) applyProfile();
     }
 
-    private void applyProfile() {
+    synchronized void applyProfile() {
         updateEngines();
         playbackNoise.configure(false, playbackNoiseLevel().nativeLevel);
         if (onProfileChange != null) onProfileChange.run();

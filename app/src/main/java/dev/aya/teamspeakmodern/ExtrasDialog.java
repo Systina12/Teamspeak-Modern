@@ -4,12 +4,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.Settings;
+import android.widget.Button;
 import android.widget.Switch;
 import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
 final class ExtrasDialog extends SettingsDialog {
+    private final List<Button> transfers = new ArrayList<>();
     private final List<Switch> switches = new ArrayList<>();
     private final List<TextView> headings = new ArrayList<>();
 
@@ -30,6 +32,20 @@ final class ExtrasDialog extends SettingsDialog {
         option("sound.poke", true);
         option("sound.connection", true);
         option("sound.permissions", true);
+        section("backup.title");
+        transfer(context, true);
+        transfer(context, false);
+    }
+
+    private void transfer(Context context, boolean export) {
+        Button button = new Button(context);
+        button.setAllCaps(false);
+        button.setText(strings.text(export ? "backup.export" : "backup.import"));
+        button.setOnClickListener(v -> {
+            if (SettingsBackup.pick(context, style.strings(), export)) dismiss();
+        });
+        transfers.add(button);
+        panel.addView(button);
     }
 
     private void section(String key) {
@@ -55,6 +71,11 @@ final class ExtrasDialog extends SettingsDialog {
     }
 
     @Override void renderControls(ThemePalette p) {
+        for (Button button : transfers) {
+            button.setBackgroundTintList(null);
+            button.setBackground(style.ripple(button, p.control, p.radius));
+            button.setTextColor(p.text);
+        }
         for (TextView heading : headings) TeamSpeakStyle.text(heading, p.accent, 14, true);
         for (Switch toggle : switches) {
             TeamSpeakStyle.text(toggle, p.text, 16, false);

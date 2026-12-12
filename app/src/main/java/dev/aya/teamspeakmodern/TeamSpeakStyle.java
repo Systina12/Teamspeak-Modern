@@ -118,6 +118,15 @@ final class TeamSpeakStyle {
         if (dialog.get() != null) dialog.get().refresh();
     }
 
+    void reloadPreferences() {
+        appearance = Appearance.from(preferences);
+        pttSettings = PttSettings.from(preferences);
+        audioProcessing.applyProfile();
+        refresh();
+        surfaces.refreshPtt();
+        calls.refresh();
+    }
+
     SharedPreferences preferences() { return preferences; }
 
     void refresh() {
