@@ -22,6 +22,7 @@ final class CallControls {
     private final ClassLoader loader;
     private Service service;
     private Object session;
+    private long connection = -1;
     private TextView overlay;
     private Notification original;
     private boolean self;
@@ -90,9 +91,16 @@ final class CallControls {
         });
         event(bg, "onConnectionStatusChange", "ConnectStatusChange", e -> {
             int status = (int) callMethod(e, "getNewStatus");
-            if (status == 0 && matches(e)) clear();
+            if (status == 0 && connection == (long) callMethod(e, "getServerConnectionHandlerID")) clear();
             if (status == 4) {
-                session = callMethod(service, "b", callMethod(e, "getServerConnectionHandlerID"));
+                long id = (long) callMethod(e, "getServerConnectionHandlerID");
+                Object next = callMethod(service, "b", id);
+                if (next == null) return;
+                if (session != next || connection != id) {
+                    session = next;
+                    connection = id;
+                    resetState();
+                }
                 refresh();
             }
         });
@@ -117,6 +125,7 @@ final class CallControls {
                 int id = (int) callMethod(e, "getClientID");
                 if (id == (int) callMethod(session, "O")) {
                     talking.clear();
+                    removeOverlay();
                     self = false;
                     refresh();
                 } else if (talking.remove(id) != null) showSpeakers();
@@ -139,7 +148,8 @@ final class CallControls {
         findAndHookMethod(Target.PACKAGE + ".s0", loader, "ToggleSoundMute", "f5.p1", sync);
         findAndHookMethod("u4.w", loader, "TogglePTT", "f5.o1", new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) {
-                if (p.thisObject == session) main.post(CallControls.this::updatePtt);
+                Object owner = p.thisObject;
+                main.post(() -> { if (owner == session) updatePtt(); });
             }
         });
     }
@@ -147,25 +157,32 @@ final class CallControls {
     private void event(Class<?> bg, String method, String type, java.util.function.Consumer<Object> callback) {
         findAndHookMethod(bg, method, Target.PACKAGE + ".jni.events." + type, new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) {
+                Object owner = p.thisObject;
                 Object event = p.args[0];
                 if (Looper.myLooper() == Looper.getMainLooper()) {
-                    if (service != null) callback.accept(event);
-                } else main.post(() -> { if (service != null) callback.accept(event); });
+                    if (service == owner) callback.accept(event);
+                } else main.post(() -> { if (service == owner) callback.accept(event); });
             }
         });
     }
 
     private boolean matches(Object event) {
-        return session != null && callMethod(session, "U").equals(callMethod(event, "getServerConnectionHandlerID"));
+        return session != null && connection == (long) callMethod(event, "getServerConnectionHandlerID")
+                && connection == (long) callMethod(session, "U");
     }
 
     private void clear() {
         session = null;
+        connection = -1;
         original = null;
+        resetState();
+    }
+
+    private void resetState() {
         self = false;
         talking.clear();
         removeOverlay();
-        updatePtt();
+        style.resetCall();
     }
 
     private void updatePtt() {
@@ -206,7 +223,7 @@ final class CallControls {
 
     private void showSpeakers() {
         main.removeCallbacks(hide);
-        if (service == null || !style.preferences().getBoolean("call.speakers", false)
+        if (session == null || service == null || !style.preferences().getBoolean("call.speakers", false)
                 || !Settings.canDrawOverlays(service)) {
             removeOverlay();
             return;

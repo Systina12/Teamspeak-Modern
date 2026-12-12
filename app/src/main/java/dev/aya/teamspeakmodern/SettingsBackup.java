@@ -11,6 +11,7 @@ import android.widget.Toast;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.json.JSONTokener;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -82,30 +83,95 @@ final class SettingsBackup {
         try (InputStream in = context.getContentResolver().openInputStream(uri)) {
             if (in == null) throw new IOException();
             BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-            String line;
-            while ((line = reader.readLine()) != null) data.append(line);
+            char[] buffer = new char[4096];
+            int count;
+            while ((count = reader.read(buffer)) != -1) data.append(buffer, 0, count);
         }
-        JSONObject settings = new JSONObject(data.toString()).getJSONObject(FORMAT);
-        SharedPreferences.Editor edit = preferences.edit().clear();
+        restore(preferences, data.toString());
+    }
+
+    // v1 contains only settings explicitly saved by that installation. Merge,
+    // so an older or partial backup cannot delete newer profiles and favorites.
+    static void restore(SharedPreferences preferences, String json) throws JSONException, IOException {
+        JSONTokener input = new JSONTokener(json);
+        JSONObject settings = new JSONObject(input).getJSONObject(FORMAT);
+        if (input.nextClean() != 0) throw new JSONException("Trailing backup data");
+        SharedPreferences.Editor edit = preferences.edit();
+        boolean changed = false;
         for (Iterator<String> it = settings.keys(); it.hasNext();) {
             String key = it.next();
-            String field = key.substring(key.lastIndexOf('.') + 1);
-            if (key.startsWith("favorite.")) edit.putBoolean(key, settings.getBoolean(key));
-            else switch (field) {
+            Object value = settings.get(key);
+            String field = key;
+            if (key.matches("(speaker|earpiece|wired|bluetooth)\\..+")) {
+                field = key.substring(key.indexOf('.') + 1);
+                if (!isAudio(field)) continue;
+            }
+            switch (field) {
                 case "mode": case "theme": case "corner_style": case "density":
                 case "bubble_style": case "ptt_style":
-                    edit.putString(key, settings.getString(key));
+                    if (!(value instanceof String) || !validSelection(field, (String) value))
+                        throw new JSONException("Invalid option: " + key);
+                    edit.putString(key, (String) value);
                     break;
                 case "custom_accent": case "chat_text_scale": case "ptt_bar_size":
                 case "ptt_floating_size": case "ptt_idle_opacity":
                 case "denoiser_level": case "playback_denoiser_level":
-                    edit.putInt(key, settings.getInt(key));
+                    if (!(value instanceof Integer) || !validNumber(field, (int) value))
+                        throw new JSONException("Invalid number: " + key);
+                    edit.putInt(key, (int) value);
                     break;
                 default:
-                    edit.putBoolean(key, settings.getBoolean(key));
+                    if (!isAudio(field) && !isFlag(key)) continue;
+                    if (!(value instanceof Boolean)) throw new JSONException("Invalid flag: " + key);
+                    edit.putBoolean(key, (boolean) value);
             }
+            changed = true;
         }
-        edit.apply();
+        if (!changed) throw new JSONException("No supported settings");
+        if (!edit.commit()) throw new IOException("Settings not saved");
+    }
+
+    private static boolean isAudio(String field) {
+        switch (field) {
+            case "denoiser_level": case "playback_denoiser_level": case "software_echo_cancellation":
+            case "webrtc_echo": case "webrtc_noise": case "agc2": case "compress": case "limit":
+                return true;
+            default: return false;
+        }
+    }
+
+    private static boolean isFlag(String key) {
+        switch (key) {
+            case "follow_system": case "oled_when_dark": case "oled_borders":
+            case "ptt_haptic_feedback": case "lock_overlay": case "route_profiles":
+            case "call.actions": case "call.network": case "call.speakers":
+            case "sound.arrival": case "sound.moves": case "sound.other": case "sound.private":
+            case "sound.public": case "sound.sent": case "sound.mute": case "sound.click":
+            case "sound.poke": case "sound.connection": case "sound.permissions": return true;
+            default: return key.matches("favorite\\..+\\.[1-9][0-9]*");
+        }
+    }
+
+    private static boolean validSelection(String field, String value) {
+        switch (field) {
+            case "mode": return Appearance.findMode(value).key.equals(value);
+            case "theme": return Appearance.findTheme(value).key.equals(value);
+            case "corner_style": return Appearance.findCornerStyle(value).key.equals(value);
+            case "density": return Appearance.findDensity(value).key.equals(value);
+            case "bubble_style": return Appearance.findBubbleStyle(value).key.equals(value);
+            default: return PttButton.Style.fromKey(value).key.equals(value);
+        }
+    }
+
+    private static boolean validNumber(String field, int value) {
+        switch (field) {
+            case "custom_accent": return true;
+            case "chat_text_scale": return Appearance.clampChatScale(value) == value;
+            case "ptt_bar_size": return value >= PttSettings.BAR_MIN && value <= PttSettings.BAR_MAX;
+            case "ptt_floating_size": return value >= PttSettings.FLOATING_MIN && value <= PttSettings.FLOATING_MAX;
+            case "ptt_idle_opacity": return value >= PttSettings.OPACITY_MIN && value <= PttSettings.OPACITY_MAX;
+            default: return value >= -1 && value <= 3;
+        }
     }
 
     private static void toast(Context context, TeamSpeakStyle style, String key) {

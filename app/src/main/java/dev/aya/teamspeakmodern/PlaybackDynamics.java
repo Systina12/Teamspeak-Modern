@@ -3,7 +3,17 @@ package dev.aya.teamspeakmodern;
 /** Envelope compressor and continuous soft knee on the playback mix, before AEC reference capture. */
 final class PlaybackDynamics {
     private float envelope, attack, release;
-    boolean compress, limit;
+    private boolean compress, limit;
+
+    void configure(boolean compress, boolean limit) {
+        if (this.compress != compress) reset();
+        this.compress = compress;
+        this.limit = limit;
+    }
+
+    void reset() {
+        envelope = 0;
+    }
 
     void open(int rate) {
         envelope = 0;

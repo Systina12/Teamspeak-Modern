@@ -52,9 +52,10 @@ final class AudioProcessing {
     private boolean playing;
     private final PlaybackDynamics dynamics = new PlaybackDynamics();
     private final Map<Long, Boolean> hostGain = new HashMap<>();
-    private String route = "speaker";
+    private volatile String route = "speaker";
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private AudioTrack track;
+    private volatile AudioTrack track;
+    private volatile boolean checkRouteOnPlayback;
     private final AudioRouting.OnRoutingChangedListener routing = device -> {
         if (device == track) routeChanged(device.getRoutedDevice());
     };
@@ -127,8 +128,7 @@ final class AudioProcessing {
     private void updateEngines() {
         boolean echoEnabled = echoCancellation();
         NoiseLevel level = noiseLevel();
-        dynamics.compress = option("compress");
-        dynamics.limit = option("limit");
+        dynamics.configure(option("compress"), option("limit"));
         webrtc.configure(echoEnabled && useWebRtcEcho(), useWebRtcNoise() ? level.nativeLevel : -1, option("agc2"));
         echo.setEnabled(echoEnabled && !webrtc.hasEcho());
         NoiseLevel nativeNoise = webrtc.hasNoise() ? NoiseLevel.OFF : level;
@@ -155,14 +155,20 @@ final class AudioProcessing {
                 int.class, new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) {
                 if (!Boolean.TRUE.equals(p.getResult())) return;
-                track = (AudioTrack) XposedHelpers.getObjectField(p.thisObject, "i");
-                track.addOnRoutingChangedListener(routing, ui);
+                AudioTrack next = (AudioTrack) XposedHelpers.getObjectField(p.thisObject, "i");
+                if (track != null) track.removeOnRoutingChangedListener(routing);
+                track = next;
+                next.addOnRoutingChangedListener(routing, ui);
+                // A newly prepared track may only acquire a route once playback starts.
+                checkRouteOnPlayback = true;
+                ui.post(() -> { if (track == next) routeChanged(next.getRoutedDevice()); });
             }
         });
         XposedHelpers.findAndHookMethod("p4.v", loader, "p", new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam p) {
                 if (track != null) track.removeOnRoutingChangedListener(routing);
                 track = null;
+                checkRouteOnPlayback = false;
             }
         });
         XC_MethodHook deviceChanged = new XC_MethodHook() {
@@ -240,16 +246,26 @@ final class AudioProcessing {
 
     private synchronized void render(short[] pcm) {
         if (pcm != null && pcm.length > 0) {
+            if (checkRouteOnPlayback) {
+                checkRouteOnPlayback = false;
+                AudioTrack current = track;
+                ui.postDelayed(() -> {
+                    if (current != null && track == current) routeChanged(current.getRoutedDevice());
+                }, 50);
+            }
             playing = playbackNoise.hasNoise();
             int count = Math.min(pcm.length, playbackSamples);
             if (playing) playbackNoise.capture(pcm, count);
             dynamics.process(pcm, count);
-        } else if (playing) {
-            // AudioTrack stops here. Drain the overlap once, without playing the tail.
-            playing = false;
-            for (int i = 0; i < 2; i++) {
-                java.util.Arrays.fill(silence, (short) 0);
-                playbackNoise.capture(silence, silence.length);
+        } else {
+            dynamics.reset();
+            if (playing) {
+                // AudioTrack stops here. Drain the overlap once, without playing the tail.
+                playing = false;
+                for (int i = 0; i < 2; i++) {
+                    java.util.Arrays.fill(silence, (short) 0);
+                    playbackNoise.capture(silence, silence.length);
+                }
             }
         }
         echo.render(pcm);
@@ -266,7 +282,9 @@ final class AudioProcessing {
             captureDevices.put(connection, jni);
             configureNoise(jni, connection, webrtc.hasNoise() ? NoiseLevel.OFF : noiseLevel());
         } else {
-            captureDevices.remove(connection);
+            if (captureDevices.remove(connection) != null && captureDevices.isEmpty()) {
+                webrtc.capture(null, 0);
+            }
             hostGain.remove(connection);
         }
     }
@@ -319,8 +337,11 @@ final class AudioProcessing {
     }
 
     synchronized void applyProfile() {
+        dynamics.reset();
         updateEngines();
         playbackNoise.configure(false, playbackNoiseLevel().nativeLevel);
-        if (onProfileChange != null) onProfileChange.run();
+        ui.post(() -> {
+            if (onProfileChange != null) onProfileChange.run();
+        });
     }
 }

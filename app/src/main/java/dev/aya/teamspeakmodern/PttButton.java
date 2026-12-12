@@ -168,7 +168,7 @@ final class PttButton {
         }
 
         boolean isActive() {
-            return active;
+            return owner.overlayPressed(active);
         }
 
         boolean setActive(boolean active) {
@@ -181,7 +181,7 @@ final class PttButton {
         }
 
         int effectiveAlpha() {
-            return active ? alpha : Math.round(alpha * (idleOpacity / 100f));
+            return isActive() ? alpha : Math.round(alpha * (idleOpacity / 100f));
         }
 
         @Override
@@ -214,7 +214,7 @@ final class PttButton {
             Rect bounds = getBounds();
             int checkpoint = canvas.save();
             canvas.translate(bounds.left, bounds.top);
-            renderer.draw(canvas, bounds.width(), bounds.height(), style, palette, active, drawAlpha, null);
+            renderer.draw(canvas, bounds.width(), bounds.height(), style, palette, isActive(), drawAlpha, null);
             canvas.restoreToCount(checkpoint);
         }
 

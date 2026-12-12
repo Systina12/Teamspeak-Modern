@@ -234,7 +234,7 @@ final class Appearance {
         return theme.label(strings) + " · " + modeSummary + accentSuffix;
     }
 
-    private static Mode findMode(String key) {
+    static Mode findMode(String key) {
         for (Mode option : Mode.values()) {
             if (option.key.equals(key)) {
                 return option;
@@ -243,7 +243,7 @@ final class Appearance {
         return Mode.DARK;
     }
 
-    private static Theme findTheme(String key) {
+    static Theme findTheme(String key) {
         for (Theme option : Theme.values()) {
             if (option.key.equals(key)) {
                 return option;
@@ -252,7 +252,7 @@ final class Appearance {
         return Theme.MATERIAL_3;
     }
 
-    private static CornerStyle findCornerStyle(String key) {
+    static CornerStyle findCornerStyle(String key) {
         for (CornerStyle option : CornerStyle.values()) {
             if (option.key.equals(key)) {
                 return option;
@@ -261,7 +261,7 @@ final class Appearance {
         return CornerStyle.THEME;
     }
 
-    private static Density findDensity(String key) {
+    static Density findDensity(String key) {
         for (Density option : Density.values()) {
             if (option.key.equals(key)) {
                 return option;
@@ -270,7 +270,7 @@ final class Appearance {
         return Density.STANDARD;
     }
 
-    private static BubbleStyle findBubbleStyle(String key) {
+    static BubbleStyle findBubbleStyle(String key) {
         for (BubbleStyle option : BubbleStyle.values()) {
             if (option.key.equals(key)) {
                 return option;

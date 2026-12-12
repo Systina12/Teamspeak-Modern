@@ -464,8 +464,12 @@ final class TeamSpeakStyle {
         }
     }
 
+    boolean overlayPressed(boolean touch) {
+        return !muted && (keyDown || touch);
+    }
+
     boolean isPttPressed(View button) {
-        return !muted && (keyDown || pressedPttButtons.contains(button));
+        return overlayPressed(pressedPttButtons.contains(button));
     }
 
     void setPttPressed(View button, boolean pressed) {
@@ -673,6 +677,13 @@ final class TeamSpeakStyle {
         if (label.getCurrentTextColor() == originalColors.getDefaultColor()) {
             label.setTextColor(palette.secondary);
         }
+    }
+
+    void resetCall() {
+        pressedPttButtons.clear();
+        surfaces.clearOverlayPress();
+        callState(false, false, false);
+        updateStrips();
     }
 
     void callState(boolean talking, boolean micMuted, boolean hardware) {

@@ -9,6 +9,9 @@ import static de.robv.android.xposed.XposedHelpers.callMethod;
 
 final class NetworkStrip extends TextView implements Runnable {
     private final TeamSpeakStyle style;
+    private static final long POLL_MS = 3000;
+    private final Runnable expire = () -> setText("");
+    private Object requestedSession;
     private long requested = -1;
     private int client;
 
@@ -24,11 +27,41 @@ final class NetworkStrip extends TextView implements Runnable {
     }
 
     void update() {
-        removeCallbacks(this);
+        stop();
         setTextColor(style.palette().secondary);
         setBackgroundColor(style.palette().surface);
         setVisibility(style.preferences().getBoolean("call.network", false) ? VISIBLE : GONE);
-        if (isAttachedToWindow() && getVisibility() == VISIBLE) post(this);
+        schedule();
+    }
+
+    private boolean active() {
+        return isAttachedToWindow() && isShown() && hasWindowFocus() && style.calls.session() != null;
+    }
+
+    private void stop() {
+        removeCallbacks(this);
+        removeCallbacks(expire);
+        requestedSession = null;
+        requested = -1;
+        setText("");
+    }
+
+    private void schedule() {
+        removeCallbacks(this);
+        if (active()) post(this);
+        else stop();
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (style == null) return;
+        if (focused) schedule();
+        else stop();
+    }
+
+    @Override protected void onVisibilityChanged(View changed, int visibility) {
+        super.onVisibilityChanged(changed, visibility);
+        if (style != null) schedule();
     }
 
     @Override protected void onAttachedToWindow() {
@@ -37,24 +70,33 @@ final class NetworkStrip extends TextView implements Runnable {
     }
 
     @Override protected void onDetachedFromWindow() {
-        removeCallbacks(this);
+        stop();
         super.onDetachedFromWindow();
     }
 
     @Override public void run() {
-        Object session = style.calls.session();
-        if (session != null && isShown() && hasWindowFocus()) {
-            requested = (long) callMethod(session, "U");
-            client = (int) callMethod(session, "O");
-            callMethod(callMethod(session, "L"), "ts3client_requestConnectionInfo", requested, client, "");
+        if (!active()) {
+            stop();
+            return;
         }
-        postDelayed(this, 3000);
+        Object session = style.calls.session();
+        long id = (long) callMethod(session, "U");
+        int user = (int) callMethod(session, "O");
+        if (session != requestedSession || id != requested || user != client) stop();
+        requestedSession = session;
+        requested = id;
+        client = user;
+        if ((int) callMethod(callMethod(session, "L"), "ts3client_requestConnectionInfo", id, user, "") != 0)
+            stop();
+        postDelayed(this, POLL_MS);
     }
 
     void receive(long id, int user) {
         Object session = style.calls.session();
-        if (getVisibility() != VISIBLE || session == null || id != requested || user != client
-                || id != (long) callMethod(session, "U")) return;
+        if (!active() || session != requestedSession || id != requested || user != client
+                || id != (long) callMethod(session, "U") || user != (int) callMethod(session, "O")) return;
+        removeCallbacks(expire);
+        postDelayed(expire, POLL_MS * 2);
         Object jni = callMethod(session, "L");
         long ping = (long) callMethod(jni, "ts3client_getConnectionVariableAsUInt64", id, user, 0);
         double deviation = metric(jni, 1);

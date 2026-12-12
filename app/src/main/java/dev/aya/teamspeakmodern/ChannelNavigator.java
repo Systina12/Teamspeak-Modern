@@ -16,6 +16,7 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -31,6 +32,7 @@ final class ChannelNavigator {
     private final Object adapter, session, tree;
     private final Map<?, ?> channels;
     private final String prefix;
+    private final long connection;
 
     static void install(Menu menu, TeamSpeakStyle style) {
         for (String key : new String[]{"nav_search", "nav_me"}) {
@@ -54,27 +56,53 @@ final class ChannelNavigator {
         session = getObjectField(adapter, "m");
         tree = callMethod(session, "A");
         channels = (Map<?, ?>) callMethod(tree, "m");
+        connection = (long) callMethod(session, "U");
         prefix = "favorite." + callMethod(session, "X") + ".";
     }
 
+    private boolean connected() {
+        return list.isAttachedToWindow() && callMethod(list, "getAdapter") == adapter
+                && getObjectField(adapter, "m") == session && connection == (long) callMethod(session, "U")
+                && tree == callMethod(session, "A");
+    }
+
+    private Long currentChannel(int id, Object expected) {
+        Object clients = callMethod(session, "D");
+        synchronized (clients) {
+            if (callMethod(clients, "c", id) != expected) return null;
+            return (Long) callMethod(clients, "b", id);
+        }
+    }
+
     private void locate(long channel, int user) {
+        locate(channel, user, null);
+    }
+
+    private void locate(long channel, int user, Object member) {
+        if (!connected()) return;
+        if (user != 0) {
+            Long current = currentChannel(user, member);
+            if (current == null) return;
+            channel = current;
+        }
         Object target = channels.get(channel);
-        if (target == null || callMethod(list, "getAdapter") != adapter) return;
+        if (target == null) return;
         // Let the host expand ancestors and rebuild its own flattened position index.
         Object parent = channels.get(callMethod(target, "p"));
         if (user != 0) callMethod(tree, "i", target);
         else if (parent != null) callMethod(tree, "i", parent);
-        scroll(channel, user, 0);
+        scroll(channel, user, member, 0);
     }
 
-    private void scroll(long channel, int user, int attempt) {
+    private void scroll(long channel, int user, Object member, int attempt) {
         list.postDelayed(() -> {
-            if (!list.isAttachedToWindow() || callMethod(list, "getAdapter") != adapter) return;
+            if (!connected() || !channels.containsKey(channel)) return;
+            if (user != 0 && !Long.valueOf(channel).equals(currentChannel(user, member))) return;
             Object positions = getObjectField(adapter, "d");
             long key = user == 0 ? channel : (long) callMethod(getObjectField(adapter, "k"), "g", user);
             Integer pos = (Integer) callMethod(positions, "h", key);
             if (pos == null && attempt < 3) {
-                scroll(channel, user, attempt + 1);
+                scroll(channel, user, member, attempt + 1);
                 return;
             }
             if (pos == null) pos = (Integer) callMethod(positions, "h", channel);
@@ -85,8 +113,10 @@ final class ChannelNavigator {
     private final class Row {
         final long channel;
         final int user;
+        final Object member;
         final String label, search;
-        Row(long channel, int user, String label) {
+        Row(long channel, int user, Object member, String label) {
+            this.member = member;
             this.channel = channel;
             this.user = user;
             this.label = label;
@@ -103,7 +133,8 @@ final class ChannelNavigator {
     private String path(Object channel) {
         String label = (String) callMethod(channel, "n");
         long parent = (long) callMethod(channel, "p");
-        while (parent > 0) {
+        Set<Long> visited = new HashSet<>();
+        while (parent > 0 && visited.add(parent)) {
             channel = channels.get(parent);
             if (channel == null) break;
             label = callMethod(channel, "n") + "  /  " + label;
@@ -112,26 +143,36 @@ final class ChannelNavigator {
         return label;
     }
 
+    @SuppressWarnings("unchecked")
     private void show() {
         Context context = list.getContext();
         ModuleStrings strings = style.strings();
         List<Row> all = new ArrayList<>();
+        Map<Long, String> paths = new HashMap<>();
         for (Object ch : channels.values()) {
             long id = (long) callMethod(ch, "h");
             if (id <= 0) continue;
-            all.add(new Row(id, 0, path(ch)));
+            String label = path(ch);
+            paths.put(id, label);
+            all.add(new Row(id, 0, null, label));
         }
         Set<Long> occupied = new HashSet<>();
         Object clients = callMethod(session, "D");
+        Map<Integer, Object> members;
+        Map<Integer, Long> locations = new HashMap<>();
         synchronized (clients) {
-            for (Object user : ((Map<?, ?>) callMethod(clients, "e")).values()) {
-                int id = (int) callMethod(user, "s");
-                Long channel = (Long) callMethod(clients, "b", id);
-                Object ch = channel == null ? null : channels.get(channel);
-                if (ch == null) continue;
-                occupied.add(channel);
-                all.add(new Row(channel, id, callMethod(user, "h") + "  ·  " + path(ch)));
-            }
+            members = new HashMap<>((Map<Integer, Object>) callMethod(clients, "e"));
+            for (int id : members.keySet())
+                locations.put(id, (Long) callMethod(clients, "b", id));
+        }
+        for (Map.Entry<Integer, Object> member : members.entrySet()) {
+            int id = member.getKey();
+            Long channel = locations.get(id);
+            String label = paths.get(channel);
+            if (label == null) continue;
+            occupied.add(channel);
+            Object user = member.getValue();
+            all.add(new Row(channel, id, user, callMethod(user, "h") + "  ·  " + label));
         }
         LinearLayout box = new LinearLayout(context);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -182,11 +223,14 @@ final class ChannelNavigator {
         results.setOnItemClickListener((parent, view, position, id) -> {
             Row row = rows.getItem(position);
             dialog.dismiss();
-            locate(row.channel, row.user);
+            locate(row.channel, row.user, row.member);
         });
         results.setOnItemLongClickListener((parent, view, position, id) -> {
             Row row = rows.getItem(position);
-            String key = prefix + row.channel;
+            if (!connected()) return true;
+            Long channel = row.user == 0 ? Long.valueOf(row.channel) : currentChannel(row.user, row.member);
+            if (channel == null || !channels.containsKey(channel)) return true;
+            String key = prefix + channel;
             if (style.preferences().getBoolean(key, false)) style.preferences().edit().remove(key).apply();
             else style.preferences().edit().putBoolean(key, true).apply();
             sort.run();

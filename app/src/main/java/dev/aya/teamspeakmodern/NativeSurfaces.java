@@ -477,6 +477,15 @@ final class NativeSurfaces {
         }
     }
 
+    void clearOverlayPress() {
+        for (Map.Entry<View, Surface> item : roots.entrySet()) {
+            View view = item.getKey();
+            if (item.getValue() != Surface.PTT_OVERLAY || !(view instanceof ImageView)) continue;
+            android.graphics.drawable.Drawable icon = ((ImageView) view).getDrawable();
+            if (icon instanceof PttButton.Overlay) ((PttButton.Overlay) icon).setActive(false);
+        }
+    }
+
     void refreshPtt() {
         for (Map.Entry<View, Surface> item : roots.entrySet()) {
             if (item.getValue() == Surface.PTT_OVERLAY && item.getKey() != null)

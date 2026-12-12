@@ -50,6 +50,7 @@ JNIEXPORT void JNICALL Java_dev_aya_teamspeakmodern_WebRtcAudio_nativeCapture(
     auto* session = reinterpret_cast<NativeSession*>(handle);
     if (!pcm || count <= 0 || count > env->GetArrayLength(pcm) ||
         count > static_cast<int>(session->capture.size())) {
+        tsm_apm_capture(session->audio, nullptr, 0, timestamp);
         return;
     }
     env->GetShortArrayRegion(pcm, 0, count, session->capture.data());

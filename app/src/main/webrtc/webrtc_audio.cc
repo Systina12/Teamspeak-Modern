@@ -59,6 +59,7 @@ struct WebRtcSession {
     rtc::scoped_refptr<webrtc::AudioProcessing> processor;
     int64_t next_render = -1;
     int64_t next_capture = -1;
+    bool reset_capture = false;
 };
 
 WebRtcSession* tsm_apm_create(int capture_rate, int render_rate, bool echo, int noise_level, bool agc) {
@@ -78,6 +79,7 @@ void tsm_apm_destroy(WebRtcSession* session) {
 
 void tsm_apm_noise_level(WebRtcSession* session, int level) {
     session->processor->ApplyConfig(config_for(session->echo_enabled, level, session->agc_enabled));
+    session->reset_capture = session->next_capture >= 0;
 }
 
 int tsm_apm_input_capacity(const WebRtcSession* session) {
@@ -107,13 +109,23 @@ void tsm_apm_render(WebRtcSession* session, const int16_t* pcm, int count, int64
 }
 
 void tsm_apm_capture(WebRtcSession* session, int16_t* pcm, int count, int64_t ns) {
-    if (!pcm || count <= 0) return;
+    if (!pcm || count <= 0) {
+        session->reset_capture = session->next_capture >= 0;
+        return;
+    }
     const int capture_samples = static_cast<int>(session->capture.num_frames());
     const int render_samples = static_cast<int>(session->render.num_frames());
     int64_t position = sample_index(ns, session->render.sample_rate_hz()) -
                        (count / capture_samples + kRenderLookbackFrames) * render_samples;
-    if (session->next_capture >= 0 && std::llabs(position - session->next_capture) <= 3 * render_samples) {
-        position = session->next_capture;
+    // Realigning the clock alone leaves the NS overlap, AEC and resamplers
+    // carrying the previous microphone segment into the new one.
+    if (session->next_capture >= 0) {
+        if (session->reset_capture || position - session->next_capture > 3 * render_samples) {
+            session->processor->Initialize();
+            session->reset_capture = false;
+        } else if (std::llabs(position - session->next_capture) <= 3 * render_samples) {
+            position = session->next_capture;
+        }
     }
 
     for (int offset = 0; offset + capture_samples <= count; offset += capture_samples) {
