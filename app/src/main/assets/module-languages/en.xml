@@ -107,4 +107,8 @@
   <string name="audio.agc2">WebRTC AGC2 (replaces built-in AGC)</string>
   <string name="audio.compress">Playback dynamic range compression</string>
   <string name="audio.limit">Playback soft limiter</string>
+  <string name="nav_search">Find channel or member</string>
+  <string name="nav_me">Locate my channel</string>
+  <string name="nav_hint">Hold to star a channel. Favorites appear first.</string>
+  <string name="nav_empty">No matching channels or members</string>
 </resources>

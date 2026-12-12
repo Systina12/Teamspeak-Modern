@@ -34,7 +34,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHookZygoteInit {
-    static final String VERSION_NAME = "0.9.0";
+    static final String VERSION_NAME = "0.10.0";
     private static final String PTT_CANCEL_EVENT = "teamspeakModernPttCancelEvent";
 
     private String modulePath;
@@ -294,6 +294,9 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHoo
                 new XC_MethodHook() {
                     @Override
                     protected void afterHookedMethod(MethodHookParam param) {
+                        if ((int) param.args[1] == 2) {
+                            ChannelNavigator.install((Menu) param.args[0], style);
+                        }
                         MenuItem settings = ((Menu) param.args[0]).findItem(10001);
                         if (settings != null) {
                             style.tintToolbarIcon(settings.getIcon());

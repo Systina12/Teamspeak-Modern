@@ -696,4 +696,14 @@ final class TeamSpeakStyle {
     void onStats(long id, int user) {
         for (NetworkStrip strip : strips) strip.receive(id, user);
     }
+
+    View visibleChild(int layout, int id) {
+        for (Map.Entry<View, Integer> item : layouts.entrySet()) {
+            View root = item.getKey();
+            if (item.getValue() == layout && root != null && root.isShown()) {
+                return root.findViewById(id);
+            }
+        }
+        return null;
+    }
 }

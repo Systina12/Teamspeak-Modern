@@ -107,4 +107,8 @@
   <string name="audio.agc2">WebRTC AGC2（接管自动增益）</string>
   <string name="audio.compress">播放动态范围压缩</string>
   <string name="audio.limit">播放软限幅</string>
+  <string name="nav_search">搜索频道和成员</string>
+  <string name="nav_me">定位我的频道</string>
+  <string name="nav_hint">长按收藏或取消收藏频道，收藏项置顶</string>
+  <string name="nav_empty">没有匹配的频道或成员</string>
 </resources>
