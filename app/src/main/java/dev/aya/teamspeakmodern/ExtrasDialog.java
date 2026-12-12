@@ -17,6 +17,19 @@ final class ExtrasDialog extends SettingsDialog {
         super(context, style, "extras.title");
         option("call.actions", true);
         option("call.speakers", false);
+        option("call.network", false);
+        section("sound.title");
+        option("sound.arrival", true);
+        option("sound.moves", true);
+        option("sound.other", true);
+        option("sound.private", true);
+        option("sound.public", true);
+        option("sound.sent", true);
+        option("sound.mute", true);
+        option("sound.click", true);
+        option("sound.poke", true);
+        option("sound.connection", true);
+        option("sound.permissions", true);
     }
 
     private void section(String key) {
@@ -34,7 +47,8 @@ final class ExtrasDialog extends SettingsDialog {
             if (enabled && key.equals("call.speakers") && !Settings.canDrawOverlays(context))
                 context.startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         Uri.parse("package:" + Target.PACKAGE)));
-            style.calls.refresh();
+            if (key.equals("call.network")) style.updateStrips();
+            if (key.startsWith("call.")) style.calls.refresh();
         });
         switches.add(toggle);
         panel.addView(toggle);

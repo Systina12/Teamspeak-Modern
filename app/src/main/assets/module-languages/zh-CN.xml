@@ -86,4 +86,17 @@
   <string name="call.listen">恢复声音</string>
   <string name="call.deafen">静音</string>
   <string name="call.leave">断开</string>
+  <string name="call.network">显示延迟、抖动和语音丢包率</string>
+  <string name="sound.title">事件提示音</string>
+  <string name="sound.arrival">用户上下线</string>
+  <string name="sound.moves">进出我的频道</string>
+  <string name="sound.other">其他频道人员变动</string>
+  <string name="sound.private">收到私聊</string>
+  <string name="sound.public">频道和服务器消息</string>
+  <string name="sound.sent">发送消息</string>
+  <string name="sound.mute">麦克风和声音开关</string>
+  <string name="sound.click">麦克风按键音</string>
+  <string name="sound.poke">戳一戳</string>
+  <string name="sound.connection">连接与掉线</string>
+  <string name="sound.permissions">用户组与发言权限变更</string>
 </resources>

@@ -59,7 +59,18 @@ final class CallControls {
         }
     };
 
+    Object session() { return session; }
+
     void install() {
+        SoundEvents.install(loader, style.preferences());
+        findAndHookConstructor(Target.PACKAGE + ".jni.events.ConnectionInfo", loader,
+                long.class, int.class, new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                long id = (long) p.args[0];
+                int user = (int) p.args[1];
+                main.post(() -> style.onStats(id, user));
+            }
+        });
         Class<?> bg = findClass(Target.PACKAGE + ".ConnectionBackground", loader);
         findAndHookMethod(bg, "onCreate", new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) {

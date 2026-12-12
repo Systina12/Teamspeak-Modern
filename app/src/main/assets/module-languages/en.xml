@@ -86,4 +86,17 @@
   <string name="call.listen">Unmute audio</string>
   <string name="call.deafen">Mute audio</string>
   <string name="call.leave">Disconnect</string>
+  <string name="call.network">Show ping, jitter and voice loss</string>
+  <string name="sound.title">Event sounds</string>
+  <string name="sound.arrival">User connections and departures</string>
+  <string name="sound.moves">Moves in and out of my channel</string>
+  <string name="sound.other">Moves in other channels</string>
+  <string name="sound.private">Private messages</string>
+  <string name="sound.public">Channel and server messages</string>
+  <string name="sound.sent">Sent messages</string>
+  <string name="sound.mute">Microphone and sound toggles</string>
+  <string name="sound.click">Microphone clicks</string>
+  <string name="sound.poke">Pokes</string>
+  <string name="sound.connection">Server connection and loss</string>
+  <string name="sound.permissions">Group and talk power changes</string>
 </resources>

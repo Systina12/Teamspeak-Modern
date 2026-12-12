@@ -55,6 +55,7 @@ final class TeamSpeakStyle {
     private ThemePalette palette;
     private NativeSurfaces surfaces;
     CallControls calls;
+    private final Set<NetworkStrip> strips = Collections.newSetFromMap(new WeakHashMap<>());
     private boolean speaking, muted, keyDown;
     private final Paint indicator = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -142,6 +143,7 @@ final class TeamSpeakStyle {
             surfaces.refresh();
         }
         WebTheme.refresh(palette);
+        updateStrips();
         SettingsDialog currentDialog = dialog.get();
         if (currentDialog != null) {
             currentDialog.refresh();
@@ -180,6 +182,7 @@ final class TeamSpeakStyle {
     }
 
     void applyLayout(int layout, View root) {
+        if (layout == Target.CONNECTION) strips.add(new NetworkStrip(root, this));
         if (render(layout, root)) {
             layouts.put(root, layout);
         }
@@ -684,5 +687,13 @@ final class TeamSpeakStyle {
         if (muted) canvas.drawLine(width/2f-size*.25f, height/2f-size*.25f,
                 width/2f+size*.25f, height/2f+size*.25f, indicator);
         else canvas.drawCircle(width/2f, height/2f, size*.465f, indicator);
+    }
+
+    void updateStrips() {
+        for (NetworkStrip strip : strips) strip.update();
+    }
+
+    void onStats(long id, int user) {
+        for (NetworkStrip strip : strips) strip.receive(id, user);
     }
 }
