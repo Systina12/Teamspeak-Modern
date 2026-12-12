@@ -54,6 +54,9 @@ final class TeamSpeakStyle {
     private PttSettings pttSettings;
     private ThemePalette palette;
     private NativeSurfaces surfaces;
+    CallControls calls;
+    private boolean speaking, muted, keyDown;
+    private final Paint indicator = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     TeamSpeakStyle(Context context, ModuleStrings strings) {
         this.context = context;
@@ -450,7 +453,7 @@ final class TeamSpeakStyle {
     }
 
     boolean isPttPressed(View button) {
-        return pressedPttButtons.contains(button);
+        return !muted && (keyDown || pressedPttButtons.contains(button));
     }
 
     void setPttPressed(View button, boolean pressed) {
@@ -488,7 +491,7 @@ final class TeamSpeakStyle {
             if (icon instanceof PttButton.Overlay) {
                 overlay = (PttButton.Overlay) icon;
             } else {
-                overlay = new PttButton.Overlay(icon, pttButton);
+                overlay = new PttButton.Overlay(icon, pttButton, this);
                 button.setImageDrawable(overlay);
             }
             overlay.configure(pttSettings.style, palette, pttSettings.idleOpacity);
@@ -658,5 +661,28 @@ final class TeamSpeakStyle {
         if (label.getCurrentTextColor() == originalColors.getDefaultColor()) {
             label.setTextColor(palette.secondary);
         }
+    }
+
+    void callState(boolean talking, boolean micMuted, boolean hardware) {
+        speaking = talking;
+        muted = micMuted;
+        keyDown = hardware;
+        for (Map.Entry<View, Integer> item : layouts.entrySet()) {
+            View view = item.getKey();
+            if (view != null && item.getValue() == Target.CONNECTION)
+                view.findViewById(Target.PTT).invalidate();
+        }
+        surfaces.refreshPtt();
+    }
+
+    void drawCallState(Canvas canvas, int width, int height) {
+        if (!speaking && !muted) return;
+        float size = Math.min(width, height);
+        indicator.setStyle(Paint.Style.STROKE);
+        indicator.setStrokeWidth(size * .045f);
+        indicator.setColor(muted ? 0xffef5350 : 0xff36cd86);
+        if (muted) canvas.drawLine(width/2f-size*.25f, height/2f-size*.25f,
+                width/2f+size*.25f, height/2f+size*.25f, indicator);
+        else canvas.drawCircle(width/2f, height/2f, size*.465f, indicator);
     }
 }

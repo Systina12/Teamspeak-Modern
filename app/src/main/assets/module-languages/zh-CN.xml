@@ -77,4 +77,13 @@
   <string name="audio.level.very_high">极高</string>
   <string name="audio.playback_noise">播放降噪</string>
   <string name="ptt.lock">锁定悬浮位置（连按发言）</string>
+  <string name="extras.title">通话增强</string>
+  <string name="extras.summary">发言人悬浮显示与通知栏控制</string>
+  <string name="call.speakers">悬浮显示正在发言的用户</string>
+  <string name="call.actions">通知栏快捷控制</string>
+  <string name="call.mute">闭麦</string>
+  <string name="call.unmute">开麦</string>
+  <string name="call.listen">恢复声音</string>
+  <string name="call.deafen">静音</string>
+  <string name="call.leave">断开</string>
 </resources>

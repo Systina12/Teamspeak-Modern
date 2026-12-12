@@ -153,7 +153,9 @@ final class PttButton {
         private boolean active;
         private int alpha = 255;
 
-        Overlay(Drawable original, PttButton renderer) {
+        private final TeamSpeakStyle owner;
+        Overlay(Drawable original, PttButton renderer, TeamSpeakStyle owner) {
+            this.owner = owner;
             this.original = original;
             this.renderer = renderer;
         }
@@ -189,6 +191,14 @@ final class PttButton {
 
         @Override
         public void draw(Canvas canvas) {
+            int layer = canvas.save();
+            drawButton(canvas);
+            canvas.translate(getBounds().left, getBounds().top);
+            owner.drawCallState(canvas, getBounds().width(), getBounds().height());
+            canvas.restoreToCount(layer);
+        }
+
+        private void drawButton(Canvas canvas) {
             int drawAlpha = effectiveAlpha();
             if (style == Style.CURRENT) {
                 if (drawAlpha != alpha) {

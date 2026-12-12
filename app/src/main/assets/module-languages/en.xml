@@ -77,4 +77,13 @@
   <string name="audio.level.very_high">Very high</string>
   <string name="audio.playback_noise">Playback noise suppression</string>
   <string name="ptt.lock">Lock overlay position</string>
+  <string name="extras.title">Call enhancements</string>
+  <string name="extras.summary">Speaker overlay and notification controls</string>
+  <string name="call.speakers">Show active speakers over other apps</string>
+  <string name="call.actions">Notification controls</string>
+  <string name="call.mute">Mute mic</string>
+  <string name="call.unmute">Unmute mic</string>
+  <string name="call.listen">Unmute audio</string>
+  <string name="call.deafen">Mute audio</string>
+  <string name="call.leave">Disconnect</string>
 </resources>

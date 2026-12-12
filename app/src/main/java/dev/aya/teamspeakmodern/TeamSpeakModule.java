@@ -34,7 +34,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHookZygoteInit {
-    static final String VERSION_NAME = "0.7.10";
+    static final String VERSION_NAME = "0.8.0";
     private static final String PTT_CANCEL_EVENT = "teamspeakModernPttCancelEvent";
 
     private String modulePath;
@@ -166,6 +166,8 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHoo
             }
         });
         style.audioProcessing().install(loader);
+        style.calls = new CallControls(loader, style);
+        style.calls.install();
     }
 
     private static void hookSettings(ClassLoader loader, TeamSpeakStyle style) {
@@ -190,7 +192,10 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHoo
 
                 addSettingsEntry(list, style, appearance, 0, 12, 4);
                 addSettingsEntry(list, style, ptt, 1, 4, 4);
-                addSettingsEntry(list, style, audio, 2, 4, 12);
+                addSettingsEntry(list, style, audio, 2, 4, 4);
+                addSettingsEntry(list, style, new SettingsDialog.Entry(context, strings.text("extras.title"),
+                        () -> strings.text("extras.summary"), () -> new ExtrasDialog(context, style).show()),
+                        3, 4, 12);
             }
         });
     }
@@ -371,6 +376,11 @@ public final class TeamSpeakModule implements IXposedHookLoadPackage, IXposedHoo
                         boolean pressed = ptt ? pttPressed
                                 : (button.isPressed() || overlay.getColor() == 0xff111111);
                         style.applyVoiceControl(overlay, base, glyph, pressed, attention);
+                    }
+                    @Override protected void afterHookedMethod(MethodHookParam param) {
+                        View button = (View) param.thisObject;
+                        if (button.getId() == Target.PTT)
+                            style.drawCallState((Canvas) param.args[0], button.getWidth(), button.getHeight());
                     }
                 });
     }
