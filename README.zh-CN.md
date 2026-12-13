@@ -28,7 +28,6 @@ TeamSpeak Modern 是为 Android 版 TeamSpeak 3.4.9 开发的 LSPosed 模块，�
 
 ## 截图对比
 
-以下截图由 Android 15 测试环境使用示例数据渲染。模块版使用 TeamSpeak Modern 1.0.1、Material 3 深色主题和「极简圆环」PTT 样式。
 
 | 界面 | 原版 TeamSpeak | TeamSpeak Modern |
 | --- | --- | --- |
