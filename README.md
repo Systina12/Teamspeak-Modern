@@ -28,7 +28,6 @@ To use Simplified Chinese, select **Settings → Language → 简体中文**. Th
 
 ## Screenshots
 
-Android 15 test renders with sample data. TeamSpeak Modern 1.0.1 uses the Material 3 theme in Dark mode and the Minimal ring PTT style in these examples.
 
 | Screen | Original TeamSpeak | TeamSpeak Modern |
 | --- | --- | --- |
