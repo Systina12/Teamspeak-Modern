@@ -2,7 +2,7 @@
 
 [English](README.md) · [下载 APK](https://github.com/Systina12/Teamspeak-Modern/releases/latest) · [截图对比](#截图对比)
 
-TeamSpeak Modern 是为 Android 版 TeamSpeak 3.4.9 开发的 LSPosed 模块，提供简体中文界面、Material 3 主题、自定义按键发言（PTT）、麦克风与播放音频处理、频道搜索和聊天增强。
+TeamSpeak Modern 是为 Android 版 TeamSpeak 3.4.9 开发的 LSPosed 模块，提供简体中文翻译、Material 3 主题、自定义按键发言（PTT）、麦克风与播放音频处理、频道搜索和聊天增强。
 
 ## 安装
 
